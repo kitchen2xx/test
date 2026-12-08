@@ -1,0 +1,2062 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<script>
+  /* Apply the saved unlock state before first paint, so an unlocked tab
+     never flashes the lock screen. */
+  (function () {
+    try {
+      if (window.sessionStorage.getItem('rp.lock.v1') === 'unlocked') {
+        document.documentElement.className += ' rp-unlocked';
+      }
+    } catch (e) { /* storage blocked: stay locked until the password is entered */ }
+  })();
+</script>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E1214">
+<title>네덜란드 CBR 상황판단 · 우선순위</title>
+<style>
+:root{
+  --bg:#E7E3D6;
+  --panel:#FCFAF4;
+  --panel2:#F1EDE1;
+  --line:#D7D1C0;
+  --txt:#14181A;
+  --dim:#5D6569;
+  --road:#33383C;
+  --mark:#F1EDE0;
+  --red:#C2141E;
+  --red-ink:#8E0F16;
+  --amber:#C9860F;
+  --blue:#0E5AA7;
+  --steel:#4C585F;
+  --green:#2C7A4B;
+  --yellow:#F5C400;
+  --shadow:0 1px 0 rgba(255,255,255,.6) inset, 0 10px 26px -18px rgba(0,0,0,.55);
+  --r:14px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0D1113;
+    --panel:#161C1F;
+    --panel2:#1D2529;
+    --line:#2B3539;
+    --txt:#ECEDE6;
+    --dim:#96A1A6;
+    --road:#232A2D;
+    --mark:#E4E0D1;
+    --red:#E4483F;
+    --red-ink:#F08A82;
+    --amber:#E5A527;
+    --blue:#5FA5E0;
+    --steel:#8D989E;
+    --green:#4FB47C;
+    --yellow:#F7CB1E;
+    --shadow:0 1px 0 rgba(255,255,255,.04) inset, 0 12px 30px -20px rgba(0,0,0,.9);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden}
+body{
+  background:var(--bg);color:var(--txt);
+  font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",system-ui,sans-serif;
+  line-height:1.5;-webkit-font-smoothing:antialiased;
+  padding-bottom:calc(26px + env(safe-area-inset-bottom));
+}
+button{font:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+.dsp{font-family:'Do Hyeon',Pretendard,sans-serif;font-weight:400;letter-spacing:.005em}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.lat{font-family:'Barlow Condensed','Pretendard',sans-serif;letter-spacing:.1em;text-transform:uppercase}
+
+/* ── header ─────────────────────────── */
+header{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line)}
+.hd{display:flex;align-items:center;gap:10px;padding:11px 14px 9px;max-width:1180px;margin:0 auto}
+.plate{
+  flex:none;width:36px;height:36px;border-radius:9px;background:var(--blue);color:#fff;
+  display:grid;place-items:center;font-family:'Barlow Condensed',sans-serif;font-weight:700;
+  font-size:13px;letter-spacing:.08em;box-shadow:0 1px 0 rgba(255,255,255,.25) inset
+}
+.hd-t{min-width:0}
+.hd-t h1{font-size:16.5px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd-t p{font-size:10.5px;color:var(--dim);letter-spacing:.1em;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd-r{margin-left:auto;flex:none;display:flex;align-items:center;gap:6px}
+.flag{font-size:17px;line-height:1}
+
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-width:1180px;margin:0 auto;padding:0 10px}
+.tab{
+  position:relative;display:flex;align-items:center;justify-content:center;gap:5px;
+  padding:9px 4px 11px;border:0;background:transparent;color:var(--dim);
+  font-weight:600;font-size:12.5px;line-height:1.1;cursor:pointer;border-radius:8px 8px 0 0;
+  transition:color .15s
+}
+.tab .ico{width:15px;height:15px;flex:none;opacity:.75}
+.tab[aria-selected="true"]{color:var(--txt)}
+.tab[aria-selected="true"] .ico{opacity:1}
+.tab[aria-selected="true"]::after{
+  content:"";position:absolute;left:10%;right:10%;bottom:-1px;height:3px;border-radius:2px;
+  background-image:repeating-linear-gradient(90deg,currentColor 0 7px,transparent 7px 13px)
+}
+
+main{max-width:1180px;margin:0 auto;padding:14px 14px 0;min-width:0}
+.pane{display:none;min-width:0}
+.pane.on{display:block}
+
+/* ── scene ──────────────────────────── */
+.stage{min-width:0}
+.scene{
+  position:relative;border-radius:var(--r);overflow:hidden;background:#0C0F11;
+  box-shadow:var(--shadow);border:1px solid rgba(0,0,0,.35);aspect-ratio:16/10;max-height:64vh
+}
+.scene>svg.world{display:block;width:100%;height:100%}
+.hud{position:absolute;inset:0;pointer-events:none;font-family:'Barlow Condensed',sans-serif}
+.badge{
+  position:absolute;left:50%;transform:translateX(-50%);top:9px;
+  display:flex;align-items:center;gap:6px;background:rgba(6,8,9,.72);
+  color:#EDE6D2;border:1px solid rgba(255,255,255,.18);border-radius:999px;
+  padding:3px 10px;font-size:10.5px;font-weight:600;letter-spacing:.16em;white-space:nowrap;
+  backdrop-filter:blur(4px)
+}
+.badge i{width:5px;height:5px;border-radius:50%;background:#E4483F;display:block}
+.mirror{
+  position:absolute;left:9px;top:9px;width:86px;height:47px;border-radius:7px;overflow:hidden;
+  border:1.5px solid rgba(255,255,255,.22);background:#0B0E10;box-shadow:0 3px 10px rgba(0,0,0,.4)
+}
+.mirror svg{display:block;width:100%;height:100%}
+.timer{position:absolute;right:8px;top:8px;width:48px;height:48px}
+.timer svg{display:block;width:100%;height:100%}
+.spd{position:absolute;left:9px;bottom:9px;display:flex;align-items:flex-end;gap:7px}
+.spd .box{
+  background:rgba(5,7,8,.82);border:1px solid rgba(255,255,255,.16);border-radius:9px;
+  padding:4px 9px 3px;display:flex;align-items:baseline;gap:5px;backdrop-filter:blur(3px)
+}
+.spd .num{font-family:'DSEG7 Classic','JetBrains Mono',monospace;font-size:25px;line-height:.95;color:#F4EBC8;font-weight:400;letter-spacing:.02em}
+.spd .u{font-size:9px;color:#A9AFB1;letter-spacing:.12em;padding-bottom:3px}
+.spd .gear{font-size:9.5px;color:#F4EBC8;background:rgba(255,255,255,.1);border-radius:3px;padding:1px 4px;margin-left:1px;letter-spacing:.06em}
+.limit{
+  width:35px;height:35px;border-radius:50%;background:#F7F4EA;border:5px solid var(--red);
+  display:grid;place-items:center;font-size:13px;font-weight:700;color:#14181A;line-height:1
+}
+.wx{
+  position:absolute;right:9px;bottom:9px;display:flex;align-items:center;gap:4px;
+  background:rgba(5,7,8,.72);border:1px solid rgba(255,255,255,.16);border-radius:999px;
+  padding:3px 9px 3px 7px;color:#DFE3E4;font-size:10px;letter-spacing:.14em;font-weight:600
+}
+.wx svg{width:12px;height:12px;display:block}
+.clipbar{position:absolute;left:0;right:0;bottom:0;height:2.5px;background:rgba(255,255,255,.14)}
+.clipbar i{display:block;height:100%;width:0;background:#E9C63B;transition:width .06s linear}
+
+/* ── meta / controls ────────────────── */
+.meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.chip{
+  display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;
+  padding:3.5px 8px;border-radius:999px;background:var(--panel2);color:var(--dim);
+  border:1px solid var(--line);white-space:nowrap;letter-spacing:.02em
+}
+.chip b{color:var(--txt);font-weight:700}
+.chip.lat{letter-spacing:.1em}
+
+.bar{display:flex;align-items:center;gap:8px;margin-top:10px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);
+  font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;transition:transform .08s,background .15s
+}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--txt);color:var(--bg);border-color:var(--txt)}
+.btn svg{width:13px;height:13px}
+.sw{
+  margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-size:11.5px;color:var(--dim);
+  cursor:pointer;user-select:none
+}
+.sw .knob{
+  width:34px;height:19px;border-radius:999px;background:var(--line);position:relative;transition:background .18s;flex:none
+}
+.sw .knob::after{
+  content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;
+  background:#fff;transition:transform .18s;box-shadow:0 1px 2px rgba(0,0,0,.3)
+}
+.sw[aria-checked="true"] .knob{background:var(--blue)}
+.sw[aria-checked="true"] .knob::after{transform:translateX(15px)}
+.sw[aria-checked="true"]{color:var(--txt)}
+
+/* ── situation + answers ────────────── */
+.sit{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 13px;margin-top:10px;box-shadow:var(--shadow)}
+.sit h2{font-size:17px;line-height:1.3}
+.sit .nl{font-family:'Barlow Condensed',sans-serif;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-top:3px}
+.sit p{font-size:13px;color:var(--dim);margin-top:7px;line-height:1.55}
+
+.answers{display:grid;gap:8px;margin-top:10px;grid-template-columns:1fr}
+.ans{
+  display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:12px;
+  border:1.5px solid var(--line);background:var(--panel);cursor:pointer;text-align:left;
+  transition:transform .08s,border-color .15s,background .15s;position:relative;min-width:0
+}
+.ans:active{transform:scale(.985)}
+.ans .pd{flex:none;width:26px;height:34px;border-radius:5px;position:relative;display:grid;gap:2.5px;padding:4px 3px;align-content:center}
+.ans .pd i{display:block;height:2.5px;border-radius:2px;background:rgba(0,0,0,.28)}
+.ans[data-a="remmen"] .pd{background:var(--red);box-shadow:0 1px 0 rgba(255,255,255,.25) inset}
+.ans[data-a="gas"] .pd{background:var(--amber);box-shadow:0 1px 0 rgba(255,255,255,.3) inset}
+.ans[data-a="niets"] .pd{background:transparent;border:1.5px dashed var(--steel)}
+.ans[data-a="niets"] .pd i{display:none}
+.ans[data-a="niets"] .pd::after{content:"";place-items:center;font-size:14px;color:var(--steel);text-align:center;line-height:26px}
+.ans .tx{min-width:0}
+.ans .tx b{display:block;font-size:13.5px;line-height:1.15}
+.ans .tx em{display:block;font-style:normal;font-size:11px;color:var(--dim);margin-top:2px}
+.ans .k{margin-left:auto;flex:none;font-family:'Barlow Condensed';font-size:11px;color:var(--dim);border:1px solid var(--line);border-radius:5px;width:18px;height:18px;display:grid;place-items:center}
+.ans[aria-pressed="true"]{border-color:currentColor}
+.ans.good{border-color:var(--green);background:color-mix(in srgb,var(--green) 9%,var(--panel))}
+.ans.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 9%,var(--panel))}
+.ans.show-key{border-color:var(--green)}
+
+/* ── feedback ───────────────────────── */
+.fb{margin-top:11px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:13px;display:none;box-shadow:var(--shadow)}
+.fb.on{display:block;animation:pop .22s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.verdict{display:flex;align-items:center;gap:8px;font-family:'Do Hyeon',sans-serif;font-size:16px;line-height:1.2}
+.verdict .tag{font-family:'Barlow Condensed';font-size:10.5px;letter-spacing:.14em;padding:2.5px 7px;border-radius:5px;background:var(--panel2);color:var(--dim);font-weight:600}
+.fb[data-v="1"] .verdict{color:var(--green)}
+.fb[data-v="0"] .verdict{color:var(--red)}
+.fb .ex{font-size:13px;line-height:1.62;margin-top:9px;color:var(--txt)}
+.fb .cue{margin-top:9px;padding:9px 10px;border-left:3px solid var(--yellow);background:var(--panel2);border-radius:0 8px 8px 0;font-size:12.5px;line-height:1.55;color:var(--dim)}
+.fb .cue b{color:var(--txt)}
+.terms{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.term{font-size:11px;background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:3px 7px;line-height:1.35}
+.term b{font-weight:700;color:var(--blue)}
+.term span{color:var(--dim)}
+.fb-nav{display:flex;gap:8px;margin-top:12px}
+
+/* ── scenario strip ─────────────────── */
+.strip{display:flex;gap:5px;overflow-x:auto;padding:2px 0 6px;margin-top:10px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.qn{
+  flex:none;width:30px;height:30px;border-radius:8px;border:1.5px solid var(--line);background:var(--panel);
+  display:grid;place-items:center;font-family:'Barlow Condensed';font-size:12.5px;font-weight:600;
+  color:var(--dim);cursor:pointer;position:relative
+}
+.qn.ok{border-color:var(--green);color:var(--green)}
+.qn.ng{border-color:var(--red);color:var(--red)}
+.qn[aria-current="true"]{background:var(--txt);color:var(--bg);border-color:var(--txt)}
+
+/* ── quiz ───────────────────────────── */
+.qcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--shadow)}
+.dg{background:var(--panel2);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:12px}
+.dg svg{display:block;width:100%;height:auto}
+.qnum{font-family:'Barlow Condensed';font-size:11px;letter-spacing:.18em;color:var(--dim);text-transform:uppercase}
+.qcard h2{font-size:16.5px;line-height:1.4;margin-top:5px}
+.opts{display:grid;gap:7px;margin-top:12px}
+.opt{
+  display:flex;gap:9px;align-items:flex-start;padding:10px 11px;border-radius:10px;
+  border:1.5px solid var(--line);background:var(--panel);cursor:pointer;text-align:left;
+  font-size:13px;line-height:1.45;transition:transform .08s,border-color .15s
+}
+.opt:active{transform:scale(.99)}
+.opt .k{flex:none;width:19px;height:19px;border-radius:5px;border:1px solid var(--line);display:grid;place-items:center;font-family:'Barlow Condensed';font-size:11px;color:var(--dim);margin-top:1px}
+.opt[aria-pressed="true"] .k{background:var(--txt);color:var(--bg);border-color:var(--txt)}
+.opt.good{border-color:var(--green)}
+.opt.good .k{background:var(--green);color:#fff;border-color:var(--green)}
+.opt.bad{border-color:var(--red)}
+.opt.bad .k{background:var(--red);color:#fff;border-color:var(--red)}
+.qfoot{display:flex;align-items:center;gap:8px;margin-top:12px}
+.qfoot .prog{margin-left:auto;font-family:'Barlow Condensed';font-size:11.5px;letter-spacing:.1em;color:var(--dim)}
+
+/* ── notes ──────────────────────────── */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--shadow);margin-bottom:12px}
+.card h2{font-size:15px;display:flex;align-items:center;gap:7px}
+.card h2 .n{font-family:'Barlow Condensed';font-size:10.5px;letter-spacing:.16em;color:var(--dim);font-weight:600}
+.card .lead{font-size:12.5px;color:var(--dim);margin-top:6px;line-height:1.55}
+.score{display:flex;align-items:flex-end;gap:10px;margin-top:2px}
+.score .big{font-family:'Barlow Condensed';font-size:40px;line-height:.9;font-weight:700;letter-spacing:.01em}
+.score .big small{font-size:16px;font-weight:600;color:var(--dim)}
+.score .sub{font-size:11.5px;color:var(--dim);line-height:1.4;padding-bottom:3px}
+.meter{height:7px;border-radius:99px;background:var(--panel2);margin-top:11px;overflow:hidden;border:1px solid var(--line)}
+.meter i{display:block;height:100%;background:var(--green);width:0;transition:width .4s}
+
+.k3{display:grid;gap:8px;margin-top:11px}
+@media(min-width:560px){.k3{grid-template-columns:repeat(3,1fr)}}
+.k3 .k{border-radius:11px;padding:10px 11px;border:1px solid var(--line);background:var(--panel2)}
+.k3 .k h3{font-family:'Barlow Condensed';font-size:14px;letter-spacing:.06em;display:flex;align-items:center;gap:5px}
+.k3 .k p{font-size:11.5px;color:var(--dim);line-height:1.5;margin-top:5px}
+.k3 .k b{display:block;font-size:11px;font-weight:600;color:var(--txt);margin-top:6px;line-height:1.45}
+.dot{width:7px;height:7px;border-radius:50%;flex:none;display:block}
+
+.signs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:11px}
+.sg{border:1px solid var(--line);border-radius:11px;background:var(--panel2);padding:8px 7px 7px;text-align:center}
+.sg svg{display:block;width:100%;height:52px;margin:0 auto 5px}
+.sg b{display:block;font-size:11px;line-height:1.25;font-weight:700}
+.sg span{display:block;font-size:10px;color:var(--dim);line-height:1.35;margin-top:2px}
+
+.wrong{display:grid;gap:6px;margin-top:10px}
+.wr{
+  display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);
+  background:var(--panel2);cursor:pointer;text-align:left;font-size:12px;line-height:1.4
+}
+.wr .t{min-width:0;flex:1}
+.wr .t b{display:block;font-weight:600;overflow:hidden;textover:ellipsis}
+.wr .t span{color:var(--dim);font-size:10.5px}
+.wr .go{flex:none;font-family:'Barlow Condensed';font-size:10.5px;letter-spacing:.1em;color:var(--blue)}
+.empty{font-size:12px;color:var(--dim);padding:10px 0}
+.fine{font-size:11px;color:var(--dim);line-height:1.6;margin-top:8px}
+.fine b{color:var(--txt)}
+.reset{margin-top:6px;background:none;border:0;color:var(--dim);font-size:11px;text-decoration:underline;padding:6px 0;cursor:pointer}
+
+@media(min-width:900px){
+  .stage{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:20px;align-items:start}
+  .tabs{max-width:760px;margin:0 auto;padding:0 4px}
+  .stage .col-l{min-width:0;position:sticky;top:118px}
+  .stage .col-r{min-width:0}
+  .scene{max-height:none}
+  .sit{margin-top:0}
+  .tab{font-size:13.5px}
+  .hd{max-width:1180px}
+  .sit{margin-top:0}
+}
+@media(max-width:359px){
+  .spd .num{font-size:21px}
+  .mirror{width:72px;height:40px}
+}
+</style>
+<style id="rpLockStyle">
+  /* ============================================================
+     PASSWORD LOCK
+     The password itself is never written here: only its SHA-256 hex
+     digest, checked in pure JS so it works the same on https:// and
+     file:// (no crypto.subtle needed).
+     ============================================================ */
+  #lockScreen { display: none; }
+  html:not(.rp-unlocked) #lockScreen {
+    display: flex; position: fixed; inset: 0; z-index: 2147483000;
+    align-items: center; justify-content: center; overflow: auto;
+    padding: calc(24px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));
+    background: radial-gradient(900px 520px at 50% -12%, #2b2f38 0%, #171a20 55%, #0b0d11 100%);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", system-ui, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  html:not(.rp-unlocked) body > *:not(#lockScreen) { visibility: hidden !important; pointer-events: none !important; }
+  html:not(.rp-unlocked) { overflow: hidden !important; }
+  .rp-lock-card {
+    width: 100%; max-width: 392px; margin: auto; color: #1C1A17;
+    background: #fff; border-radius: 18px; box-shadow: 0 26px 70px rgba(0,0,0,.5);
+    padding: 28px 24px 22px; text-align: center;
+  }
+  .rp-lock-card.shake { animation: rpLockShake .36s ease-in-out; }
+  .rp-lock-icon {
+    width: 52px; height: 52px; margin: 0 auto 14px; border-radius: 16px;
+    background: linear-gradient(135deg, #f0bd76, #c8802a);
+    box-shadow: 0 10px 24px rgba(200,128,42,.30);
+    display: flex; align-items: center; justify-content: center; font-size: 24px;
+  }
+  .rp-lock-title { font-size: 17px; font-weight: 800; margin: 0; letter-spacing: -.3px; color: #1C1A17; }
+  .rp-lock-sub { font-size: 12.5px; color: #7A736A; margin: 5px 0 18px; line-height: 1.5; }
+  .rp-lock-field { position: relative; }
+  .rp-lock-field input {
+    width: 100%; font-family: inherit; font-size: 16px; font-weight: 700;
+    letter-spacing: .35em; text-align: center; color: #1C1A17;
+    background: #fff; border: 1px solid #D9D2C6; border-radius: 12px;
+    padding: 12px 52px; outline: none; -webkit-appearance: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .rp-lock-field input:focus { border-color: #C8802A; box-shadow: 0 0 0 3px rgba(200,128,42,.16); }
+  .rp-lock-field input.err { border-color: #D92D20; box-shadow: 0 0 0 3px rgba(217,45,32,.14); }
+  .rp-lock-field input::placeholder { letter-spacing: .3em; font-weight: 400; color: #B5ADA2; }
+  .rp-lock-eye {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    border: 0; background: transparent; cursor: pointer; font-family: inherit;
+    font-size: 11.5px; font-weight: 800; color: #7A736A;
+    padding: 7px 9px; border-radius: 8px; white-space: nowrap;
+  }
+  .rp-lock-eye:hover { background: #F4F0E9; color: #1C1A17; }
+  .rp-lock-error { margin: 10px 0 0; font-size: 12.5px; font-weight: 700; color: #D92D20; line-height: 1.5; }
+  .rp-lock-error[hidden] { display: none; }
+  .rp-lock-submit {
+    margin-top: 14px; width: 100%; border: 0; border-radius: 12px; cursor: pointer;
+    background: #1C1A17; color: #fff; font-family: inherit; font-size: 14px; font-weight: 800;
+    padding: 12px 14px;
+  }
+  .rp-lock-submit:hover { background: #000; }
+  .rp-lock-submit:disabled { opacity: .55; }
+  .rp-lock-foot { font-size: 11.5px; color: #9A938A; margin: 14px 0 0; line-height: 1.55; }
+  @keyframes rpLockShake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+</style>
+</head>
+<body>
+<div id="lockScreen" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+  <form class="rp-lock-card" id="lockForm" autocomplete="off" novalidate>
+    <div class="rp-lock-icon" aria-hidden="true">🔒</div>
+    <h1 class="rp-lock-title" id="lockTitle">네덜란드 CBR 상황판단</h1>
+    <p class="rp-lock-sub">비밀번호를 입력해 주세요.</p>
+    <div class="rp-lock-field">
+      <input type="password" id="lockInput" inputmode="numeric" autocomplete="off"
+             autocapitalize="off" spellcheck="false" aria-label="비밀번호" placeholder="••••">
+      <button type="button" class="rp-lock-eye" id="lockEye" aria-label="비밀번호 보기">보기</button>
+    </div>
+    <p class="rp-lock-error" id="lockError" role="alert" hidden></p>
+    <button type="submit" class="rp-lock-submit" id="lockSubmit">잠금 해제</button>
+    <noscript><p class="rp-lock-error">자바스크립트가 꺼져 있어 잠금을 해제할 수 없습니다. 브라우저에서 자바스크립트를 허용한 뒤 새로고침해 주세요.</p></noscript>
+    <p class="rp-lock-foot">잠금은 이 탭에서만 유지됩니다. 탭을 닫으면 다시 잠깁니다.</p>
+  </form>
+</div>
+<script id="rpLockScript">
+(function () {
+  'use strict';
+
+  var PASSWORD_HASH = '9552e277ebcc7fa191292c6e900d94dfe6e837d8abf76a2da927d4530d2c8f69';
+  var STORE_KEY = 'rp.lock.v1';
+  var STORE_VAL = 'unlocked';
+
+  /* ---------- pure-JS SHA-256 (works on https:// and file://) ---------- */
+  var K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ];
+
+  function utf8Bytes(str) {
+    var out = [], i, c, d, cp;
+    for (i = 0; i < str.length; i++) {
+      c = str.charCodeAt(i);
+      if (c < 0x80) {
+        out.push(c);
+      } else if (c < 0x800) {
+        out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+      } else if (c >= 0xd800 && c <= 0xdbff && i + 1 < str.length &&
+                 (d = str.charCodeAt(i + 1)) >= 0xdc00 && d <= 0xdfff) {
+        cp = 0x10000 + ((c - 0xd800) << 10) + (d - 0xdc00);
+        out.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3f),
+                 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+        i++;
+      } else {
+        out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+      }
+    }
+    return out;
+  }
+
+  function sha256Hex(str) {
+    var bytes = utf8Bytes(String(str == null ? '' : str));
+    var len = bytes.length;
+    var total = (((len + 9) + 63) >> 6) << 6;
+    var msg = new Array(total);
+    var i;
+
+    for (i = 0; i < len; i++) msg[i] = bytes[i] & 0xff;
+    msg[len] = 0x80;
+    for (i = len + 1; i < total; i++) msg[i] = 0;
+
+    var hi = Math.floor(len / 536870912);
+    var lo = (len * 8) >>> 0;
+    msg[total - 8] = (hi >>> 24) & 0xff;
+    msg[total - 7] = (hi >>> 16) & 0xff;
+    msg[total - 6] = (hi >>> 8) & 0xff;
+    msg[total - 5] = hi & 0xff;
+    msg[total - 4] = (lo >>> 24) & 0xff;
+    msg[total - 3] = (lo >>> 16) & 0xff;
+    msg[total - 2] = (lo >>> 8) & 0xff;
+    msg[total - 1] = lo & 0xff;
+
+    var H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+             0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    var w = new Array(64);
+    var off, a, b, c, d, e, f, g, h, t1, t2, s0, s1, ch, maj, j, tmp;
+
+    for (off = 0; off < total; off += 64) {
+      for (j = 0; j < 16; j++) {
+        w[j] = ((msg[off + j * 4] << 24) | (msg[off + j * 4 + 1] << 16) |
+                (msg[off + j * 4 + 2] << 8) | msg[off + j * 4 + 3]) >>> 0;
+      }
+      for (j = 16; j < 64; j++) {
+        tmp = w[j - 15];
+        s0 = ((tmp >>> 7) | (tmp << 25)) ^ ((tmp >>> 18) | (tmp << 14)) ^ (tmp >>> 3);
+        tmp = w[j - 2];
+        s1 = ((tmp >>> 17) | (tmp << 15)) ^ ((tmp >>> 19) | (tmp << 13)) ^ (tmp >>> 10);
+        w[j] = (w[j - 16] + s0 + w[j - 7] + s1) >>> 0;
+      }
+      a = H[0]; b = H[1]; c = H[2]; d = H[3];
+      e = H[4]; f = H[5]; g = H[6]; h = H[7];
+      for (j = 0; j < 64; j++) {
+        s1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+        ch = (e & f) ^ (~e & g);
+        t1 = (h + s1 + ch + K[j] + w[j]) >>> 0;
+        s0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+        maj = (a & b) ^ (a & c) ^ (b & c);
+        t2 = (s0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0;
+        d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0;
+      H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+      H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0;
+      H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+    }
+    var hex = '';
+    for (i = 0; i < 8; i++) hex += ('00000000' + H[i].toString(16)).slice(-8);
+    return hex;
+  }
+
+  function sameHex(a, b) {
+    if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+    var diff = 0, i;
+    for (i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    return diff === 0;
+  }
+
+  function normalize(value) {
+    return String(value == null ? '' : value).replace(/^\s+|\s+$/g, '');
+  }
+
+  function verify(value) {
+    return sameHex(sha256Hex(normalize(value)), PASSWORD_HASH);
+  }
+
+  /* ---------- session unlock state ---------- */
+  var memoryUnlocked = false;
+
+  function isUnlocked() {
+    try { return window.sessionStorage.getItem(STORE_KEY) === STORE_VAL; }
+    catch (e) { return memoryUnlocked; }
+  }
+
+  function saveUnlocked(on) {
+    memoryUnlocked = !!on;
+    try {
+      if (on) window.sessionStorage.setItem(STORE_KEY, STORE_VAL);
+      else window.sessionStorage.removeItem(STORE_KEY);
+    } catch (e) { /* storage blocked: keep the state in memory for this page only */ }
+  }
+
+  /* ---------- screen ---------- */
+  var root = document.documentElement;
+  var form = document.getElementById('lockForm');
+  var input = document.getElementById('lockInput');
+  var errorEl = document.getElementById('lockError');
+  var eyeBtn = document.getElementById('lockEye');
+  var submitBtn = document.getElementById('lockSubmit');
+  var wrongCount = 0;
+  var cooling = false;
+
+  function focusInput() {
+    if (!input || isUnlocked()) return;
+    try { input.focus({ preventScroll: true }); }
+    catch (e) { try { input.focus(); } catch (e2) {} }
+    try { input.setSelectionRange(input.value.length, input.value.length); } catch (e3) {}
+  }
+
+  function clearError() {
+    if (errorEl) { errorEl.textContent = ''; errorEl.hidden = true; }
+    if (input) input.classList.remove('err');
+  }
+
+  function resetEye() {
+    if (!input) return;
+    input.type = 'password';
+    if (eyeBtn) {
+      eyeBtn.textContent = '보기';
+      eyeBtn.setAttribute('aria-label', '비밀번호 보기');
+    }
+  }
+
+  function applyState() {
+    var unlocked = isUnlocked();
+    if (unlocked) root.classList.add('rp-unlocked');
+    else root.classList.remove('rp-unlocked');
+
+    resetEye();
+    if (input) input.value = '';
+    clearError();
+
+    if (unlocked) wrongCount = 0;
+    else setTimeout(focusInput, 40);
+  }
+
+  function showError(msg) {
+    if (errorEl) { errorEl.textContent = msg; errorEl.hidden = false; }
+    if (input) { input.value = ''; input.classList.add('err'); }
+    if (form) {
+      form.classList.remove('shake');
+      void form.offsetWidth;
+      form.classList.add('shake');
+      setTimeout(function () { if (form) form.classList.remove('shake'); }, 420);
+    }
+    focusInput();
+  }
+
+  function unlockNow() {
+    saveUnlocked(true);
+    applyState();
+    window.scrollTo(0, 0);
+  }
+
+  function lockNow() {
+    saveUnlocked(false);
+    applyState();
+    window.scrollTo(0, 0);
+  }
+
+  if (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (cooling) return;
+
+      var value = input ? input.value : '';
+      if (!normalize(value)) {
+        showError('비밀번호를 입력해 주세요.');
+        return;
+      }
+      if (verify(value)) {
+        unlockNow();
+        return;
+      }
+
+      wrongCount += 1;
+      showError('비밀번호가 맞지 않습니다. 다시 확인해 주세요.');
+
+      if (wrongCount >= 3) {
+        cooling = true;
+        var wait = Math.min(3000, (wrongCount - 2) * 800);
+        if (submitBtn) submitBtn.disabled = true;
+        if (errorEl) {
+          errorEl.textContent = '비밀번호를 ' + wrongCount + '번 틀렸습니다. ' +
+            (wait / 1000).toFixed(1) + '초 후 다시 시도해 주세요.';
+          errorEl.hidden = false;
+        }
+        setTimeout(function () {
+          cooling = false;
+          if (submitBtn) submitBtn.disabled = false;
+          focusInput();
+        }, wait);
+      }
+    });
+  }
+
+  if (eyeBtn) {
+    eyeBtn.addEventListener('click', function () {
+      if (!input) return;
+      var reveal = input.type === 'password';
+      input.type = reveal ? 'text' : 'password';
+      eyeBtn.textContent = reveal ? '숨기기' : '보기';
+      eyeBtn.setAttribute('aria-label', reveal ? '비밀번호 숨기기' : '비밀번호 보기');
+      focusInput();
+    });
+  }
+
+  applyState();
+
+  /* hook so the lock can be checked from automation */
+  window.RP_LOCK = {
+    hash: sha256Hex,
+    verify: verify,
+    isUnlocked: isUnlocked,
+    unlock: function () { unlockNow(); },
+    lock: function () { lockNow(); }
+  };
+})();
+</script>
+<header>
+  <div class="hd">
+    <div class="plate">CBR</div>
+    <div class="hd-t">
+      <h1 class="dsp">네덜란드 CBR 상황판단</h1>
+      <p>· theorie · gevaar &amp; voorrang</p>
+    </div>
+    <div class="hd-r"><svg width="24" height="16" viewBox="0 0 24 16" aria-label="Nederland"><rect width="24" height="16" rx="2" fill="#F7F7F2"/><rect width="24" height="5.4" rx="2" fill="#AE1C28"/><rect y="5.4" width="24" height="5.3" fill="#F7F7F2"/><rect y="10.7" width="24" height="5.3" rx="2" fill="#21468B"/></svg></div>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="연습 종류">
+    <button class="tab" role="tab" aria-selected="true" data-tab="haz">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 14l4-0 6-4 6 4 4 0"/><circle cx="7" cy="17" r="2.2"/><circle cx="17" cy="17" r="2.2"/><path d="M9 10h6"/></svg>
+      <span>위험인지</span>
+    </button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="voo">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M3 12h18"/><path d="M12 3l-2.5 2.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5"/></svg>
+      <span>우선순위</span>
+    </button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="not">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h9l5 5v13H6z"/><path d="M15 3v5h5M9 13h7M9 17h5"/></svg>
+      <span>요약·오답</span>
+    </button>
+  </nav>
+</header>
+
+<main>
+  <!-- ── TAB 1 : gevaarherkenning ── -->
+  <section class="pane on" id="pane-haz" role="tabpanel">
+    <div class="stage">
+      <div class="col-l">
+        <div class="scene" id="scene">
+          <div id="sceneHost" style="position:absolute;inset:0"></div>
+          <div class="hud">
+            <div class="mirror" id="mirror"></div>
+            <div class="badge"><i></i><span id="hudNum">VRAAG 01 / 12</span></div>
+            <div class="timer" id="timer"></div>
+            <div class="spd">
+              <div class="box"><span class="num" id="spdNum">50</span><span class="u">KM/H</span><span class="gear" id="spdGear">D</span></div>
+              <div class="limit"><span id="spdLimit">50</span></div>
+            </div>
+            <div class="wx" id="wx"></div>
+            <div class="clipbar"><i id="clipFill"></i></div>
+          </div>
+        </div>
+
+        <div class="meta" id="hazMeta"></div>
+
+        <div class="bar">
+          <button class="btn" id="btnReplay">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+            다시 재생
+          </button>
+          <div class="sw" id="swTimer" role="switch" aria-checked="true" tabindex="0">
+            <span class="knob"></span><span>8초 클립 타이머</span>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="col-r">
+        <div class="sit">
+          <h2 class="dsp" id="hazTitle">—</h2>
+          <div class="nl" id="hazNl">—</div>
+          <p id="hazDesc">—</p>
+        </div>
+
+        <div class="answers" id="hazAnswers">
+          <button class="ans" data-a="remmen" aria-pressed="false">
+            <span class="pd"><i></i><i></i><i></i><i></i></span>
+            <span class="tx"><b>Remmen</b><em>브레이크</em></span>
+            <span class="k">A</span>
+          </button>
+          <button class="ans" data-a="gas" aria-pressed="false">
+            <span class="pd"><i></i><i></i><i></i><i></i></span>
+            <span class="tx"><b>Gas loslaten</b><em>가속 페달 떼기</em></span>
+            <span class="k">B</span>
+          </button>
+          <button class="ans" data-a="niets" aria-pressed="false">
+            <span class="pd"></span>
+            <span class="tx"><b>Niets doen</b><em>아무것도 안 함</em></span>
+            <span class="k">C</span>
+          </button>
+        </div>
+
+        <div class="fb" id="hazFb"></div>
+        <div class="strip" id="hazStrip"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── TAB 2 : voorrang ── -->
+  <section class="pane" id="pane-voo" role="tabpanel">
+    <div class="qcard">
+      <div class="qnum" id="vooNum">VRAAG 01 / 13</div>
+      <div class="dg" id="vooDiagram"></div>
+      <h2 class="dsp" id="vooQ">—</h2>
+      <div class="opts" id="vooOpts"></div>
+      <div class="qfoot">
+        <button class="btn" id="vooPrev">←</button>
+        <button class="btn" id="vooNext">→</button>
+        <span class="prog" id="vooProg"></span>
+      </div>
+    </div>
+    <div class="fb" id="vooFb"></div>
+    <div class="strip" id="vooStrip" style="margin-top:12px"></div>
+  </section>
+
+  <!-- ── TAB 3 : notes ── -->
+  <section class="pane" id="pane-not" role="tabpanel"></section>
+</main>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   DATA — 12 gevaarherkenning clips + 13 voorrang questions
+   ═══════════════════════════════════════════════════════════ */
+var ANS = {
+  remmen: { nl: 'Remmen', ko: '브레이크', key: 'A' },
+  gas:    { nl: 'Gas loslaten', ko: '가속 페달 떼기', key: 'B' },
+  niets:  { nl: 'Niets doen', ko: '아무것도 안 함', key: 'C' }
+};
+
+var HAZ = [
+{
+  id: 1, speed: 15, limit: 15, weather: 'dry', wx: '건조 · 주거구역', halfW: 3.0,
+  flags: { town: true, erf: true },
+  title: '공이 도로로 굴러 나온다',
+  nl: 'Erf · bal',
+  desc: '주거구역(erf). 오른쪽 주차 차량 사이에서 공이 굴러 나오고, 그 뒤로 아이가 따라 나온다.',
+  correct: 'remmen',
+  cue: '공이 보이면 그 뒤에 아이가 있다고 봅니다. erf는 보행자가 도로 전체를 써도 되는 곳이라 속도가 낮아도 멈출 준비가 기본입니다.',
+  ex: '15km/h에서도 반응 뒤 정지까지 4~5m가 필요합니다. 공이 차로에 들어온 순간 이미 브레이크를 밟고 있어야 하고, 아이는 공만 보느라 차를 보지 않습니다. CBR은 이 장면을 예외 없이 Remmen으로 봅니다.',
+  terms: [['Remmen', '즉시 브레이크'], ['Erf / woonerf', '주거구역 · 15km/h'], ['Stapvoets', '보행 속도로']],
+  mirror: 'empty',
+  marks: [{ t: 'parked', x: 2.3, d: 12 }, { t: 'parked', x: 2.3, d: 17 }, { t: 'parked', x: -2.4, d: 19 }],
+  actors: [
+    { t: 'ball',  d0: 42, k: 1, x0: 4.6, x1: 0.7, t0: 0.9, t1: 5.4, roll: -420 },
+    { t: 'child', d0: 45, k: 1, x0: 5.4, x1: 2.0, t0: 1.5, t1: 6.6 }
+  ]
+},
+{
+  id: 2, speed: 60, limit: 60, weather: 'wet', wx: '비 온 뒤 · 낙엽', halfW: 3.3, bend: -1,
+  flags: { rural: false, town: false, sign: 'slippery' },
+  title: '젖은 낙엽 위로 꺾이는 커브',
+  nl: 'Glad wegdek · bocht',
+  desc: '비 온 뒤 60km/h 도로. 노면에 젖은 낙엽이 깔렸고, 전방에서 길이 오른쪽으로 휜다.',
+  correct: 'gas',
+  cue: '아직 차로 위에 위험물은 없습니다. 문제는 속도와 노면 — 커브에 들어가기 전에 속도를 다 줄여야 합니다.',
+  ex: '젖은 낙엽은 젖은 아스팔트보다 접지력이 훨씬 나쁩니다. 커브 안에서 급제동하면 차가 미끄러지므로, 가속 페달에서 발을 떼어 커브 진입 전에 속도를 줄이고 브레이크는 진입 전에 부드럽게 나눠 밟습니다. 급한 위험이 보이지 않으니 Remmen이 아니라 Gas loslaten입니다.',
+  terms: [['Gas loslaten', '가속 페달 떼기'], ['Glad wegdek', '미끄러운 노면'], ['Bocht', '커브']],
+  mirror: 'empty',
+  marks: [{ t: 'sign', sign: 'slippery', x: 4.6, d: 26 }, { t: 'leaves', d0: 8, d1: 34, x: 1.2 }, { t: 'leaves', d0: 12, d1: 40, x: -1.6 }],
+  actors: []
+},
+{
+  id: 3, speed: 80, limit: 80, weather: 'dry', wx: '건조 · 2차로', halfW: 4.6, lanes: 2,
+  flags: { rural: true, town: false },
+  title: '앞차 브레이크등 + 오른쪽에서 합류',
+  nl: 'Remlichten · invoegend verkeer',
+  desc: '80km/h 두 차로. 30m 앞 차의 브레이크등이 켜지고, 동시에 오른쪽 합류 차로에서 차가 들어온다.',
+  correct: 'remmen',
+  cue: '브레이크등은 CBR에서 가장 강한 위험 신호입니다. 거기에 합류 차량까지 겹치면 앞이 곧 막힌다는 뜻입니다.',
+  ex: '앞차가 브레이크를 밟았고 합류 차량이 차로를 나눠 쓰려 합니다. 80km/h에서는 1초에 22m를 가므로, 브레이크등을 본 순간이 반응의 마지막 기회입니다. 속도를 줄이며 간격을 벌리고, 합류 차가 들어올 자리를 비워 줍니다.',
+  terms: [['Remmen', '브레이크'], ['Remlicht', '브레이크등'], ['Invoegen', '합류']],
+  mirror: 'empty',
+  marks: [{ t: 'guard' }],
+  actors: [
+    { t: 'car', d0: 32, k: 0.03, x: 0.0, color: '#8F969B', brake: true },
+    { t: 'car', d0: 30, k: 0.04, x: 6.2, color: '#3F5D7A', brake: false }
+  ]
+},
+{
+  id: 4, speed: 100, limit: 100, weather: 'fog', wx: '안개 · 폭우', halfW: 7.0, lanes: 3,
+  flags: { motorway: true, town: false },
+  title: '안개 속에 나타난 정지 대열',
+  nl: 'Mist · file',
+  desc: '100km/h 고속도로. 시야가 50m 아래로 떨어졌고, 안개 속에서 앞차들의 브레이크등이 무리로 보인다.',
+  correct: 'remmen',
+  cue: '보이는 순간 이미 늦습니다. 고속도로 정체는 속도를 크게 줄이고 비상등으로 뒤차에 알려야 하는 상황입니다.',
+  ex: '100km/h는 초속 28m. 안개로 50m 앞에서야 대열을 알아챘다면 반응 시간만 1초, 그 사이 28m를 갑니다. 즉시 브레이크를 밟고 비상등을 켜 뒤차에 정체를 알립니다. 감속만으로는 부족합니다.',
+  terms: [['Remmen', '브레이크'], ['File', '정체'], ['Mist', '안개'], ['Waarschuwingslichten', '비상등']],
+  mirror: 'empty',
+  marks: [{ t: 'guard' }],
+  actors: [
+    { t: 'car', d0: 267, k: 1, x: -4.7, color: '#9AA0A4', brake: true },
+    { t: 'car', d0: 274, k: 1, x: 0.0, color: '#6E757A', brake: true },
+    { t: 'car', d0: 286, k: 1, x: 4.7, color: '#8B9195', brake: true },
+    { t: 'car', d0: 300, k: 1, x: 0.0, color: '#7C8388', brake: true }
+  ]
+},
+{
+  id: 5, speed: 50, limit: 50, weather: 'dry', wx: '건조 · 도심', halfW: 3.3,
+  flags: { town: true, tram: true },
+  title: '트램 정류장, 문이 열렸다',
+  nl: 'Tramhalte · uitstappende passagiers',
+  desc: '50km/h 도심. 오른쪽 정류장에 트램이 서서 문을 열고, 승객들이 내려 인도 쪽으로 걸어간다. 한 명이 도로 쪽을 돌아본다.',
+  correct: 'gas',
+  cue: '사람이 이미 차도에 내려서지 않았습니다. 급제동이 아니라 대비 — 가속을 끊고 브레이크 위에 발을 올립니다.',
+  ex: '정류장 옆을 지날 때는 트램 앞뒤로 사람이 갑자기 나올 수 있다고 봅니다. 아직 차로를 침범하지 않았으니 Remmen은 아니고, 가속 페달에서 발을 떼어 속도를 낮추며 지나갑니다. 누군가 한 발이라도 차도에 내려서는 순간이면 그때는 Remmen입니다.',
+  terms: [['Gas loslaten', '가속 페달 떼기'], ['Tramhalte', '트램 정류장'], ['Uitstappen', '하차']],
+  mirror: 'empty',
+  marks: [{ t: 'shelter', x: 8.8, d: 24 }, { t: 'tramStop' }],
+  actors: [
+    { t: 'tram', d0: 133, k: 1, x: 5.6 },
+    { t: 'ped', d0: 126, k: 1, x: 3.6, umbrella: false }
+  ]
+},
+{
+  id: 6, speed: 30, limit: 30, weather: 'dry', wx: '건조 · 자전거도로', halfW: 3.0,
+  flags: { town: true, fietspad: true, sideRight: true },
+  title: '우회전 — 오른쪽 사각지대의 자전거',
+  nl: 'Rechtsaf · dode hoek',
+  desc: '30km/h, 곧 오른쪽으로 꺾을 교차로. 오른쪽 거울에 자전거가 잡힌다. 자전거는 같은 방향으로 직진 중이다.',
+  correct: 'remmen',
+  cue: '거울에 잡혔다는 것은 이미 내 바로 옆이라는 뜻입니다. 우회전은 그 자전거의 직진 경로를 가로지릅니다.',
+  ex: '우회전하면 같은 도로의 자전거도로를 가로지르게 되고, 직진하는 자전거가 우선입니다. 정지해 자전거를 먼저 보내야 하며, 거울만 믿지 말고 어깨 너머로 직접 확인합니다(dode hoek).',
+  terms: [['Remmen', '브레이크'], ['Dode hoek', '사각지대'], ['Fietspad', '자전거도로'], ['Rechtsaf', '우회전']],
+  mirror: 'cyclist',
+  marks: [{ t: 'fietspad' }, { t: 'sideRoad', d: 30 }],
+  actors: []
+},
+{
+  id: 7, speed: 30, limit: 30, weather: 'dry', wx: '건조 · 좁은 주택가', halfW: 2.5,
+  flags: { town: true },
+  title: '좁은 길, 맞은편에서 차가 온다',
+  nl: 'Smalle straat · tegenligger',
+  desc: '30km/h 주택가. 주차 차량 때문에 차로가 한 대 폭으로 좁아졌는데 맞은편에서 차가 들어온다.',
+  correct: 'gas',
+  cue: '충돌까지는 아직 여유가 있습니다. 문제는 지나갈 공간 — 속도를 줄이고 오른쪽으로 붙어 서로의 자리를 확인합니다.',
+  ex: '맞은편 차가 이미 좁은 구간에 들어왔는지, 아니면 내가 먼저 통과할 수 있는지 봅니다. 가속을 끊고 오른쪽으로 붙어 서행하며, 공간이 부족하면 정지해 양보합니다. 지금 단계에서는 급제동이 아니라 속도 조절입니다.',
+  terms: [['Gas loslaten', '가속 페달 떼기'], ['Tegenligger', '맞은편 차'], ['Smalle straat', '좁은 길']],
+  mirror: 'empty',
+  marks: [{ t: 'parked', x: 2.15, d: 14 }, { t: 'parked', x: 2.15, d: 20 }],
+  actors: [
+    { t: 'car', d0: 140, k: 2, x: -1.3, color: '#B9BDC0', headlights: true }
+  ]
+},
+{
+  id: 8, speed: 50, limit: 50, weather: 'dry', wx: '건조 · 교차로', halfW: 3.6,
+  flags: { town: true, light: 'green', queue: true },
+  title: '초록불인데 교차로가 막혀 있다',
+  nl: 'Groen licht · kruispunt vol',
+  desc: '50km/h로 교차로에 접근. 신호는 초록이지만 건너편 차로에 차들이 멈춰 서서 교차로 출구를 막고 있다.',
+  correct: 'remmen',
+  cue: '초록불은 “가도 된다”가 아니라 “지금은 갈 수 있다면 가도 된다”입니다. 교차로를 완전히 빠져나갈 수 없으면 들어가지 않습니다.',
+  ex: '초록불이어도 교차로 건너편이 막혀 있으면 진입하면 안 됩니다. 교차로 안에 멈춰 서면 다른 방향의 흐름을 막고, 신호가 바뀌면 사고가 납니다. 정지선 앞에서 멈추고 출구가 비기를 기다립니다.',
+  terms: [['Remmen', '브레이크'], ['Kruispunt', '교차로'], ['Verkeerslicht', '신호등']],
+  mirror: 'empty',
+  marks: [{ t: 'light', x: 4.2, d: 20, state: 'green' }, { t: 'junctionRoad', d: 20 }],
+  actors: [
+    { t: 'car', d0: 141, k: 1, x: 0, color: '#7E858A', brake: true },
+    { t: 'car', d0: 149, k: 1, x: 0, color: '#98A0A4', brake: true }
+  ]
+},
+{
+  id: 9, speed: 40, limit: 40, weather: 'rain', wx: '비 · 횡단보도', halfW: 3.2,
+  flags: { town: true, zebra: true },
+  title: '비 오는 날, 우산 쓴 보행자',
+  nl: 'Zebrapad · voetganger',
+  desc: '40km/h, 비. 횡단보도 앞에서 우산을 쓴 보행자가 도로 쪽으로 몸을 돌린다.',
+  correct: 'remmen',
+  cue: '횡단보도에서 건너려는 보행자는 절대적 우선입니다. 비는 시야와 제동거리를 동시에 나쁘게 만듭니다.',
+  ex: '보행자가 도로 쪽으로 돌아선 순간 이미 멈출 준비가 끝나 있어야 합니다. 우산은 보행자의 시야를 가리고, 젖은 노면은 제동거리를 늘립니다. 횡단보도 앞에서는 Remmen입니다.',
+  terms: [['Remmen', '브레이크'], ['Zebrapad', '횡단보도'], ['Voetganger', '보행자']],
+  mirror: 'empty',
+  marks: [{ t: 'zebra', d0: 15, d1: 20 }],
+  actors: [
+    { t: 'ped', d0: 105, k: 1, x: 3.4, umbrella: true, walk: true }
+  ]
+},
+{
+  id: 10, speed: 50, limit: 50, weather: 'dry', wx: '건조 · 버스 정류장', halfW: 3.4,
+  flags: { town: true, busStop: true },
+  title: '정류장에서 나오려는 시내버스',
+  nl: 'Lijnbus verlaat halte',
+  desc: '50km/h 도심. 앞 정류장에 선 버스가 왼쪽 방향지시등을 켜고 출발하려 한다.',
+  correct: 'gas',
+  cue: '도심에서 정류장을 떠나는 버스는 양보받습니다. 버스가 아직 움직이지 않았으니 속도를 줄이며 들어갈 자리를 만듭니다.',
+  ex: '도심(binnen de bebouwde kom)에서는 정류장을 떠나는 버스가 우선입니다. 지시등이 켜졌으면 가속을 끊고 양보할 준비를 합니다. 버스가 실제로 차로로 나오면 멈춰서 넣어 줍니다.',
+  terms: [['Gas loslaten', '가속 페달 떼기'], ['Lijnbus', '시내버스'], ['Halte', '정류장']],
+  mirror: 'empty',
+  marks: [{ t: 'busShelter', x: 6.6, d: 22 }],
+  actors: [
+    { t: 'bus', d0: 143, k: 1, x: 4.8, indicator: true }
+  ]
+},
+{
+  id: 11, speed: 80, limit: 80, weather: 'dry', wx: '건조 · 우선도로', halfW: 3.4,
+  flags: { rural: true, sign: 'b1', sideRight: true },
+  title: '우선도로, 옆길 차는 기다린다',
+  nl: 'Voorrangsweg · wachtende auto',
+  desc: '80km/h 우선도로(B1). 오른쪽 옆길에 차가 서서 기다리고, 그 차 앞 노면에는 상어이빨(haaientanden)이 있다.',
+  correct: 'niets',
+  cue: '양보 의무는 옆길 차에 있습니다. 속도를 유지하는 것이 오히려 예측 가능한 행동입니다.',
+  ex: '당신은 B1 우선도로이고, 상어이빨은 상대가 양보하라는 표시입니다. 여기서 속도를 줄이면 뒤차가 예측하지 못합니다. 다만 “우선권”은 “밀고 나갈 권리”가 아니므로, 그 차가 그래도 나오면 즉시 브레이크를 밟을 준비는 하고 지나갑니다.',
+  terms: [['Niets doen', '속도 유지'], ['B1 Voorrangsweg', '우선도로'], ['Haaientanden', '상어이빨(양보선)']],
+  mirror: 'empty',
+  marks: [{ t: 'sign', sign: 'b1', x: -4.3, d: 30 }, { t: 'sideRoad' }, { t: 'teeth', d: 62, x: 4.2 }],
+  actors: [
+    { t: 'car', d0: 195, k: 1, x: 9.0, color: '#B7BCC0', waiting: true }
+  ]
+},
+{
+  id: 12, speed: 100, limit: 100, weather: 'dry', wx: '건조 · 고속도로', halfW: 7.0, lanes: 3,
+  flags: { motorway: true },
+  title: '진입로에서 합류하려는 차',
+  nl: 'Toerit · invoegend verkeer',
+  desc: '100km/h 본선 주행. 오른쪽 가속차로에서 차가 나란히 달리며 합류 지점을 노린다.',
+  correct: 'niets',
+  cue: '본선 차량이 우선이고, 합류 차는 가속차로에서 속도를 맞춰 들어와야 합니다. 속도를 갑자기 바꾸면 양쪽 모두 위험해집니다.',
+  ex: '합류 차량은 본선 차량에 양보해야 하므로 속도를 유지하는 것이 가장 예측 가능합니다. 다만 오른쪽 차로가 비어 있으면 미리 비켜 주는 것이 배려이고, 상대가 무리하게 들어오면 그때 감속합니다.',
+  terms: [['Niets doen', '속도 유지'], ['Toerit', '진입로'], ['Invoegen', '합류']],
+  mirror: 'empty',
+  marks: [{ t: 'guard' }, { t: 'onramp' }],
+  actors: [
+    { t: 'car', d0: 34, k: 0.045, x: 7.2, color: '#4A6E88' }
+  ]
+}
+];
+
+/* ── voorrang & kennis ─────────────────────────────────── */
+var VOOR = [
+{
+  id: 1, term: 'Rechts gaat voor',
+  q: '표지판도 신호도 없는 동등 교차로. 나는 직진하고, 오른쪽에서 A가 직진해 온다. 누가 먼저인가?',
+  dg: { type: 'cross', you: { dir: 'n' }, cars: [{ at: 'e', dir: 'w', label: 'A' }] },
+  opts: ['내가 먼저 — 직진이니까', 'A가 먼저 — 오른쪽 우선', '속도가 빠른 쪽이 먼저', '먼저 손짓한 쪽이 먼저'],
+  a: 1,
+  ex: '동등 교차로의 기본은 Rechts gaat voor — 오른쪽에서 오는 차에 양보합니다. 단 A가 출구(uitrit)에서 나오거나 비포장도로에서 오면 달라집니다(다음 문제).'
+},
+{
+  id: 2, term: 'Onverharde weg',
+  q: '동등 교차로. 나는 포장도로를 직진하고, 오른쪽 A는 자갈 비포장도로에서 나온다. 누가 먼저인가?',
+  dg: { type: 'cross', you: { dir: 'n' }, cars: [{ at: 'e', dir: 'w', label: 'A', on: 'gravel' }], gravel: ['e'] },
+  opts: ['A가 먼저 — 오른쪽이므로', '내가 먼저 — 비포장도로 차량이 양보', '둘 다 동시에', 'A가 먼저 — 포장도로가 좁으므로'],
+  a: 1,
+  ex: '비포장도로(onverharde weg)를 달리는 차는 포장도로 차량에 양보합니다. 오른쪽 우선보다 이 규칙이 먼저 적용됩니다.'
+},
+{
+  id: 3, term: 'B1 Voorrangsweg',
+  q: 'B1(노란 마름모) 우선도로를 달린다. 오른쪽 옆길에서 A가 B6 앞에 서서 기다린다. 누가 먼저인가?',
+  dg: { type: 'cross', you: { dir: 'n' }, signs: [{ at: 'se', kind: 'b1' }, { at: 'ne', kind: 'b6' }], teeth: ['e'], cars: [{ at: 'e', dir: 'w', label: 'A', waiting: true }] },
+  opts: ['A가 먼저 — 오른쪽에서 오므로', '내가 먼저 — A에게 양보 의무가 있다', '내가 먼저 — 우선도로는 속도 제한이 없다', 'A가 먼저 — 옆길이 더 넓다'],
+  a: 1,
+  ex: 'B1은 그 도로의 모든 교차로에서 적용됩니다. A 쪽에는 B6와 상어이빨이 있어 양보 의무가 A에게 있습니다. 다만 A가 그래도 나오면 브레이크를 밟습니다 — voorrang krijgen은 voorrang nemen이 아닙니다.'
+},
+{
+  id: 4, term: 'Haaientanden',
+  q: '내 차로 앞 노면에 상어이빨(haaientanden)이 있다. 무슨 뜻인가?',
+  dg: { type: 'cross', you: { dir: 'n' }, teeth: ['s'], cars: [{ at: 'w', dir: 'e', label: 'A' }] },
+  opts: ['교차로에서 내가 우선이다', '교차로 통행 차량에 양보하라 (B6와 같은 뜻)', '반드시 완전히 정지하라', '여기서부터 30km/h 구역'],
+  a: 1,
+  ex: '상어이빨은 B6(verleen voorrang)와 같은 뜻으로, 좌우 모두 양보합니다. 표지판이 없어도 효력이 있고, 자전거도로 앞에 있으면 자전거에 양보합니다. 반드시 정지하는 것은 B7(정지표지)입니다.'
+},
+{
+  id: 5, term: 'Korte bocht gaat voor',
+  q: '동등 교차로에서 나는 오른쪽으로, 마주 오는 A는 A 기준 왼쪽으로 — 둘 다 같은 길로 들어간다. 누가 먼저인가?',
+  dg: { type: 'cross', you: { dir: 'n', turn: 'r' }, cars: [{ at: 'n', dir: 's', label: 'A', turn: 'l' }] },
+  opts: ['내가 먼저 — 짧은 회전이 우선', 'A가 먼저 — 직진에 가까우므로', '동시에 진입', 'A가 먼저 — 마주 오는 차가 우선'],
+  a: 0,
+  ex: 'Korte bocht gaat voor lange bocht — 오른쪽으로 도는 짧은 회전이 마주 오는 차의 긴 회전보다 먼저입니다. 단 마주 오는 차가 직진이라면 그쪽이 먼저입니다.'
+},
+{
+  id: 6, term: 'Tram gaat voor',
+  q: '동등 교차로. 나는 직진하고, 왼쪽에서 트램이 직진해 온다. 누가 먼저인가?',
+  dg: { type: 'cross', you: { dir: 'n' }, tram: { at: 'w', dir: 'e' } },
+  opts: ['내가 먼저 — 오른쪽에 있는 쪽이 우선', '트램이 먼저 — 레일 차량은 우선', '동시에 통과', '트램이 먼저 — 트램은 속도가 느리므로'],
+  a: 1,
+  ex: '레일 차량(트램)은 교차로에서 다른 차량보다 우선합니다 — 오른쪽 우선의 예외입니다. 신호나 표지가 트램에게 양보를 지시하면 그때는 예외이고, 횡단보도의 보행자는 트램도 양보합니다.'
+},
+{
+  id: 7, term: 'Rechtdoor op dezelfde weg',
+  q: '나는 좌회전하려 하고, 마주 오는 A는 직진한다. 누가 먼저인가?',
+  dg: { type: 'cross', you: { dir: 'n', turn: 'l' }, cars: [{ at: 'n', dir: 's', label: 'A' }] },
+  opts: ['내가 먼저 — 회전 신호를 켰으므로', 'A가 먼저 — 같은 길 직진이 우선', '내가 먼저 — 좌회전이 긴 회전', '속도가 느린 A가 먼저'],
+  a: 1,
+  ex: '같은 길을 직진하는 차가 먼저입니다. 좌회전은 마주 오는 직진과 우회전을 모두 기다린 뒤에 들어갑니다.'
+},
+{
+  id: 8, term: 'Rotonde · oprijden',
+  q: '로톤데에 진입한다. 내 차로 앞에 상어이빨이 있고, 회전부에는 이미 A가 달리고 있다. 누가 먼저인가?',
+  dg: { type: 'round', you: { at: 's' }, cars: [{ onRing: 200, label: 'A' }] },
+  opts: ['내가 먼저 — 진입 차량은 회전부 차를 기다리지 않는다', 'A가 먼저 — 회전부 차량이 우선', '동시에 들어간다', 'A가 먼저 — 로톤데는 시계 방향'],
+  a: 1,
+  ex: '로톤데 진입로의 상어이빨은 회전부 차량에 양보하라는 표시입니다. 네덜란드 로톤데는 반시계 방향이고, 진입 차량이 회전부 차량을 먼저 보냅니다.'
+},
+{
+  id: 9, term: 'Rotonde · afslaan',
+  q: '도심 로톤데를 빠져나간다. 회전부를 도는 별도 자전거도로(fietspad)에 자전거가 같은 방향으로 직진 중이고, 그 자전거도로에는 상어이빨이 없다. 누가 먼저인가?',
+  dg: { type: 'round', you: { at: 's', exit: 'e' }, bikes: [{ onRing: 25, label: 'F' }] },
+  opts: ['내가 먼저 — 자전거도로는 별개 도로', '자전거가 먼저 — 나가는 것은 우회전이다', '경적을 울리면 내가 먼저', '자전거가 먼저 — 로톤데는 항상 자전거 우선'],
+  a: 1,
+  ex: '로톤데를 나가는 것은 우회전(afslaan)이고, 같은 길을 직진하는 자전거를 먼저 보냅니다. 도심 로톤데는 자전거가 우선인 배치가 일반적이지만, 최종 판단은 그 자리의 상어이빨과 표지입니다.'
+},
+{
+  id: 10, term: 'Zebrapad',
+  q: '횡단보도 앞에 왔다. 보행자가 막 한 발을 내디뎠다. 어떻게 하는가?',
+  dg: { type: 'cross', you: { dir: 'n' }, zebra: true, peds: [{ at: 'e', dir: 'w' }] },
+  opts: ['보행자가 먼저 — 횡단보도 보행자는 우선', '내가 먼저 — 차가 도로의 주인', '보행자가 멈추면 내가 먼저', '비켜서면 내가 먼저'],
+  a: 0,
+  ex: '횡단보도(voetgangersoversteekplaats)의 보행자는 절대 우선입니다. 건너려는 기색만 보여도 멈추고, 회전할 때도 내가 들어가는 길의 횡단보도 보행자를 먼저 보냅니다.'
+},
+{
+  id: 11, term: 'Lijnbus · halte',
+  q: '도심 도로, 앞 정류장에서 시내버스가 방향지시등을 켜고 출발하려 한다. 어떻게 하는가?',
+  dg: { type: 'road', you: true, bus: true },
+  opts: ['버스가 먼저 — 도심에서는 정류장을 떠나는 버스가 우선', '내가 먼저 — 본선 차량이 우선', '버스가 먼저 — 어디서든 버스가 우선', '경적을 울려 알린다'],
+  a: 0,
+  ex: '도심(binnen de bebouwde kom)에서는 정류장을 떠나는 버스를 먼저 보내야 합니다. 도심 밖에서는 이 규칙이 적용되지 않습니다.'
+},
+{
+  id: 12, term: 'Erf · 15 km/h',
+  q: 'erf(woonerf) 표지가 있는 구역. 최고 속도로 맞는 것은?',
+  dg: { type: 'erf' },
+  opts: ['15 km/h — 걸음 속도 수준', '30 km/h — 주택가 기본', '50 km/h — 별도 표지가 없으면', '보행자가 없으면 30 km/h'],
+  a: 0,
+  ex: 'erf에서는 최고 15km/h이고, 보행자는 도로 전체를 사용할 수 있습니다. 아이들이 공을 가지고 놀 수 있는 곳이라 15km/h에서도 언제든 멈출 준비가 필요합니다.'
+},
+{
+  id: 13, term: 'Fietsstraat',
+  q: 'fietsstraat 표지가 선 좁은 길. 앞에서 자전거 두 대가 나란히 간다. 어떻게 하는가?',
+  dg: { type: 'straat' },
+  opts: ['경적을 울려 한 줄로 세운다', '30km/h 이하로 뒤따르며 나란히 가는 것을 허용한다', '자전거는 한 줄로만 달려야 하므로 앞지른다', '자전거도로이므로 자동차는 진입 금지'],
+  a: 1,
+  ex: 'fietsstraat은 자전거가 주인이고 자동차는 손님입니다. 최고 30km/h, 자전거가 나란히 가는 것을 허용하고 뒤에서 여유 있게 따릅니다.'
+}
+];
+/* ═══════════════════════════════════════════════════════════
+   ENGINE — 1인칭 도로 장면 + 교차로 도식
+   ═══════════════════════════════════════════════════════════ */
+var VW = 400, VH = 250, HZ = 98, F = 420, CAMH = 1.18, CX = 200;
+
+function f(n) { return Math.round(n * 10) / 10; }
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+function bendAt(d, s) { return s.bend ? s.bend * 118 * (1 - Math.exp(-Math.max(0.1, d - 3) / 44)) : 0; }
+function SX(x, d, s) { return CX + bendAt(d, s) + x * F / d; }
+function SY(d, h) { return HZ + (CAMH - (h || 0)) * F / d; }
+function KP(d) { return F / d; }
+
+var DS = (function () { var a = [], i; for (i = 0; i <= 30; i++) a.push(3 * Math.pow(50, i / 30)); return a; })();
+
+function shade(hex, amt) {
+  var n = parseInt(hex.slice(1), 16);
+  var r = clamp((n >> 16) + amt, 0, 255), g = clamp(((n >> 8) & 255) + amt, 0, 255), b = clamp((n & 255) + amt, 0, 255);
+  return '#' + (1 << 24 | r << 16 | g << 8 | b).toString(16).slice(1);
+}
+
+/* ── 도로 · 노면 ─────────────────────────────────────── */
+function roadPoly(s) {
+  var half = s.halfW || 3.2, l = [], r = [], i, d;
+  for (i = 0; i < DS.length; i++) { d = DS[i]; l.push(f(SX(-half, d, s)) + ',' + f(SY(d))); r.push(f(SX(half, d, s)) + ',' + f(SY(d))); }
+  return l.join(' ') + ' ' + r.reverse().join(' ');
+}
+function stripPoly(xc, w, s) {
+  var l = [], r = [], i, d;
+  for (i = 0; i < DS.length; i++) { d = DS[i]; l.push(f(SX(xc - w / 2, d, s)) + ',' + f(SY(d))); r.push(f(SX(xc + w / 2, d, s)) + ',' + f(SY(d))); }
+  return l.join(' ') + ' ' + r.reverse().join(' ');
+}
+function dashPoly(xc, w, d0, d1, s) {
+  return [[xc - w / 2, d0], [xc + w / 2, d0], [xc + w / 2, d1], [xc - w / 2, d1]]
+    .map(function (p) { return f(SX(p[0], p[1], s)) + ',' + f(SY(p[1])); }).join(' ');
+}
+function laneXs(s) {
+  if (!s.lanes || s.lanes < 2) return [];
+  var h = s.halfW || 3.2;
+  return s.lanes === 2 ? [0] : [-h / 3, h / 3];
+}
+function clipPhase(s, t) { return ((s.speed || 50) / 3.6 * t) % 6; }
+
+/* ── 액터 ───────────────────────────────────────────── */
+function actorPos(a, t, s) {
+  var V = (s.speed || 50) / 3.6, d;
+  if (a.at != null) d = (a.gap == null ? 5 : a.gap) + V * (a.at - t) * (a.rate || 1);
+  else d = (a.d0 == null ? 30 : a.d0) - V * t * (a.k == null ? 1 : a.k);
+  var x = a.x0 != null ? a.x0 + (a.x1 - a.x0) * clamp((t - a.t0) / (a.t1 - a.t0), 0, 1) : (a.x || 0);
+  return { d: d, x: x };
+}
+function actorTf(a, t, s) {
+  var p = actorPos(a, t, s), k = KP(p.d) * 1.12, rot = a.roll ? Math.round(a.roll * t) : 0;
+  return 'translate(' + f(SX(p.x, p.d, s)) + ',' + f(SY(p.d)) + ') scale(' + f(k) + ',' + f(-k) + ')' + (rot ? ' rotate(' + rot + ')' : '');
+}
+function actorShape(a) {
+  var t = a.t, body, s = '';
+  if (t === 'car') {
+    body = a.color || '#B8BDC0';
+    var lamp = a.brake ? '#FF3A2A' : (a.headlights ? '#FFF2C4' : '#7E2620');
+    s += a.brake ? '<circle cx="-.72" cy=".57" r=".55" fill="#FF3A2A" opacity=".16"/><circle cx=".72" cy=".57" r=".55" fill="#FF3A2A" opacity=".16"/>' : '';
+    s += '<rect x="-.9" y=".06" width="1.8" height=".72" rx=".12" fill="' + body + '"/>'
+      + '<path d="M-.74 .72 L-.6 1.28 Q0 1.36 .6 1.28 L.74 .72 Z" fill="' + shade(body, -22) + '"/>'
+      + '<rect x="-.56" y=".8" width="1.12" height=".38" rx=".05" fill="#1D262B" opacity=".92"/>'
+      + '<rect x="-.88" y=".5" width=".32" height=".15" rx=".04" fill="' + lamp + '"/>'
+      + '<rect x=".56" y=".5" width=".32" height=".15" rx=".04" fill="' + lamp + '"/>'
+      + '<rect x="-.24" y=".16" width=".48" height=".13" rx=".02" fill="#E6C33F"/>'
+      + '<rect x="-.95" y="0" width=".22" height=".3" fill="#15191B"/>'
+      + '<rect x=".73" y="0" width=".22" height=".3" fill="#15191B"/>';
+  } else if (t === 'child') {
+    s += '<rect x="-.13" y="0" width=".1" height=".44" fill="#232E36"/>'
+      + '<rect x=".03" y="0" width=".1" height=".44" fill="#232E36"/>'
+      + '<rect x="-.17" y=".4" width=".34" height=".52" rx=".08" fill="#D93A2C"/>'
+      + '<rect x="-.19" y=".55" width=".38" height=".12" fill="#F0E6D2" opacity=".55"/>'
+      + '<circle cx="0" cy="1.05" r=".125" fill="#E7C39A"/>'
+      + '<path d="M-.13 1.1 a.13 .13 0 0 1 .26 0 Z" fill="#2B3A44"/>';
+  } else if (t === 'ball') {
+    s += '<circle cx="0" cy=".115" r=".115" fill="#F2F2EC"/>'
+      + '<circle cx="-.035" cy=".15" r=".035" fill="#C7261F"/>'
+      + '<circle cx=".05" cy=".085" r=".03" fill="#2A4E8C"/>';
+  } else if (t === 'ped') {
+    var coat = a.umbrella ? '#2E4C63' : '#39474F';
+    s += '<rect x="-.1" y="0" width=".085" height=".46" fill="#2A3036"/>'
+      + '<rect x=".02" y="0" width=".085" height=".46" fill="#2A3036"/>'
+      + '<path d="M-.16 .42 L.16 .42 L.2 1.32 L-.2 1.32 Z" fill="' + coat + '"/>'
+      + '<circle cx="0" cy="1.46" r=".115" fill="#E3BA93"/>';
+    if (a.umbrella) s += '<rect x="-.012" y="1.15" width=".024" height=".42" fill="#22303A"/>'
+      + '<path d="M-.52 1.62 Q0 2.02 .52 1.62 Z" fill="#22303A"/>';
+  } else if (t === 'tram') {
+    s += '<rect x="-1.15" y="0" width="2.3" height="2.6" rx=".12" fill="#0F5EA8"/>'
+      + '<rect x="-1.15" y="0" width="2.3" height=".34" fill="#083E6F"/>'
+      + '<rect x="-.96" y="1.32" width="1.92" height=".98" rx=".06" fill="#16232B" opacity=".86"/>'
+      + '<rect x="-.96" y=".42" width="1.92" height=".48" rx=".04" fill="#E8EEF2" opacity=".92"/>'
+      + '<circle cx="-.82" cy=".24" r=".1" fill="#FF3A2A"/>'
+      + '<circle cx=".82" cy=".24" r=".1" fill="#FF3A2A"/>'
+      + '<rect x="-.3" y="2.44" width=".6" height=".34" fill="#083E6F"/>';
+  } else if (t === 'bus') {
+    s += '<rect x="-1.25" y="0" width="2.5" height="2.55" rx=".13" fill="#EDEEE8"/>'
+      + '<rect x="-1.25" y="0" width="2.5" height=".4" fill="#0E5AA7"/>'
+      + '<rect x="-1.02" y="1.28" width="2.04" height=".92" rx=".06" fill="#1A242A" opacity=".88"/>'
+      + '<rect x="-.72" y="2.05" width="1.44" height=".28" rx=".04" fill="#E9A11C" opacity=".95"/>'
+      + '<circle cx="-.98" cy=".26" r=".1" fill="#FF3A2A"/>'
+      + '<circle cx=".98" cy=".26" r=".1" fill="#FF3A2A"/>'
+      + '<rect x="1.16" y="1.1" width=".16" height=".22" rx=".03" fill="#FFB01F"/>';
+  }
+  return '<g>' + s + '</g>';
+}
+
+/* ── 도로변 정적 오브젝트 ───────────────────────────── */
+function TF(x, d, s) { var k = KP(d); return 'translate(' + f(SX(x, d, s)) + ',' + f(SY(d)) + ') scale(' + f(k) + ',' + f(-k) + ')'; }
+
+function signArt(kind) {
+  switch (kind) {
+    case 'b1': return '<path d="M0 -17 L17 0 L0 17 L-17 0 Z" fill="#F5C400" stroke="#FFFFFF" stroke-width="4.5"/>';
+    case 'b2': return '<path d="M0 -17 L17 0 L0 17 L-17 0 Z" fill="#F5C400" stroke="#FFFFFF" stroke-width="4.5"/><path d="M-12 12 L12 -12 M-12 5 L5 -12 M-5 12 L12 -5" stroke="#9AA0A2" stroke-width="3"/>';
+    case 'b3': return '<path d="M0 -16 L18 15 L-18 15 Z" fill="#FBF9F0" stroke="#C2141E" stroke-width="4.5"/><rect x="-1.6" y="-6" width="3.2" height="16" fill="#14181A"/><rect x="-10" y="-1.5" width="20" height="1.9" fill="#14181A"/>';
+    case 'b6': return '<path d="M0 16 L18 -14 L-18 -14 Z" fill="#FBF9F0" stroke="#C2141E" stroke-width="4.5"/>';
+    case 'b7': return '<path d="M-11 -18 L11 -18 L18 -11 L18 11 L11 18 L-11 18 L-18 11 L-18 -11 Z" fill="#C2141E"/><text x="0" y="4.5" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-size="11" font-weight="700" fill="#fff" letter-spacing=".5">STOP</text>';
+    case 'erf': return '<rect x="-16" y="-16" width="32" height="32" rx="3" fill="#0E5AA7"/><path d="M-9 9 L-9 -1 L-4 -7 L1 -1 L1 9 Z" fill="#FBF9F0"/><circle cx="7" cy="-4" r="2.4" fill="#FBF9F0"/><path d="M7 0 L7 8 M7 3 L11 3" stroke="#FBF9F0" stroke-width="2"/>';
+    case 'fiets': return '<rect x="-16" y="-16" width="32" height="32" rx="3" fill="#0E5AA7"/><circle cx="-7" cy="6" r="4" fill="none" stroke="#fff" stroke-width="2"/><circle cx="8" cy="6" r="4" fill="none" stroke="#fff" stroke-width="2"/><path d="M-7 6 L-2 -5 L7 -5 L8 6 M-2 -5 L3 6" stroke="#fff" stroke-width="2" fill="none"/><circle cx="2" cy="-8" r="1.6" fill="#fff"/>';
+    case 'tram': return '<rect x="-16" y="-16" width="32" height="32" rx="3" fill="#0E5AA7"/><rect x="-8" y="-9" width="16" height="17" rx="2" fill="#FBF9F0"/><rect x="-6" y="-6" width="12" height="6" fill="#0E5AA7"/><circle cx="-4" cy="5" r="1.4" fill="#0E5AA7"/><circle cx="4" cy="5" r="1.4" fill="#0E5AA7"/><path d="M-5 -9 L-8 -13 M5 -9 L8 -13" stroke="#FBF9F0" stroke-width="1.8"/>';
+    case 'rotonde': return '<rect x="-16" y="-16" width="32" height="32" rx="3" fill="#0E5AA7"/><circle cx="0" cy="0" r="9" fill="none" stroke="#FBF9F0" stroke-width="2.6"/><path d="M-9 2 a9 9 0 0 1 4 -10" stroke="#FBF9F0" stroke-width="2.6" fill="none"/><path d="M-6.4 -7.6 l3.6 -1.4 -0.8 3.6 Z" fill="#FBF9F0"/>';
+    case 'spd15': return '<circle cx="0" cy="0" r="17" fill="#FBF9F0" stroke="#C2141E" stroke-width="5"/><text x="0" y="6" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-size="16" font-weight="700" fill="#14181A">15</text>';
+    case 'slippery': return '<path d="M0 -16 L18 15 L-18 15 Z" fill="#FBF9F0" stroke="#C2141E" stroke-width="4.5"/><path d="M-6 8 L-1 2 L2 5 L7 0" stroke="#14181A" stroke-width="2.2" fill="none"/><path d="M-5 -2 l3 0 M1 -6 l3 0" stroke="#14181A" stroke-width="2"/>';
+    default: return '';
+  }
+}
+
+function markSvg(m, s) {
+  var half = s.halfW || 3.2, i, o = '';
+  var d = m.d;
+  if (d == null) d = 30;
+  switch (m.t) {
+    case 'tree': {
+      var h = m.h || 7;
+      return '<g transform="' + TF(m.x, d, s) + '"><rect x="-.14" y="0" width=".28" height="' + f(h * .38) + '" fill="#4A3728"/>'
+        + '<ellipse cx="0" cy="' + f(h * .62) + '" rx="' + f(h * .33) + '" ry="' + f(h * .4) + '" fill="#3D5C33"/>'
+        + '<ellipse cx="' + f(-h * .13) + '" cy="' + f(h * .7) + '" rx="' + f(h * .22) + '" ry="' + f(h * .26) + '" fill="#476B39"/></g>';
+    }
+    case 'house': {
+      var w = m.w || 6, hh = m.h || 8, brick = m.c || '#8A5B46';
+      o = '<rect x="' + f(-w / 2) + '" y="0" width="' + f(w) + '" height="' + f(hh) + '" fill="' + brick + '"/>'
+        + '<path d="M' + f(-w / 2 - .3) + ' ' + f(hh) + ' L0 ' + f(hh + 2.2) + ' L' + f(w / 2 + .3) + ' ' + f(hh) + ' Z" fill="#4B332B"/>'
+        + '<rect x="' + f(-w / 2 + .5) + '" y="' + f(hh * .42) + '" width="' + f(w * .22) + '" height="' + f(hh * .26) + '" fill="#2C3B44" opacity=".55"/>'
+        + '<rect x="' + f(w * .1) + '" y="' + f(hh * .42) + '" width="' + f(w * .22) + '" height="' + f(hh * .26) + '" fill="#2C3B44" opacity=".55"/>'
+        + '<rect x="' + f(-w * .1) + '" y="0" width="' + f(w * .2) + '" height="' + f(hh * .34) + '" fill="#3A2A22"/>';
+      return '<g transform="' + TF(m.x, d, s) + '">' + o + '</g>';
+    }
+    case 'hedge':
+      return '<g transform="' + TF(m.x, d, s) + '"><rect x="-2" y="0" width="4" height="1.05" rx=".25" fill="#486B3C"/></g>';
+    case 'lamp':
+      return '<g transform="' + TF(m.x, d, s) + '"><rect x="-.07" y="0" width=".14" height="6.2" fill="#5C676C"/>'
+        + '<path d="M0 6.2 L-1.3 6.2" stroke="#5C676C" stroke-width=".14"/><circle cx="-1.3" cy="6.05" r=".16" fill="#E9E3C4"/></g>';
+    case 'parked':
+      return '<g transform="' + TF(m.x, d, s) + '">' + actorShape({ t: 'car', color: m.c || '#8D9498' }).slice(3, -4) + '</g>';
+    case 'sign': {
+      var art = signArt(m.sign);
+      return '<g transform="' + TF(m.x, d, s) + '"><rect x="-.05" y="0" width=".1" height="2.15" fill="#9AA1A4"/>'
+        + '<g transform="translate(0,2.75) scale(.052,.052)">' + art + '</g></g>';
+    }
+    case 'shelter':
+      return '<g transform="' + TF(m.x, d, s) + '"><rect x="-2.2" y="0" width="4.4" height=".12" fill="#3C464B"/>'
+        + '<rect x="-2.2" y="2.3" width="4.4" height=".14" fill="#0E5AA7"/><rect x="-2.1" y="0" width=".1" height="2.3" fill="#879197" opacity=".5"/>'
+        + '<rect x="-2" y=".1" width="4" height="2.1" fill="#7FA5B8" opacity=".22"/>'
+        + '<rect x="1.95" y="0" width=".1" height="2.3" fill="#879197"/>'
+        + '<rect x="2.05" y="2.44" width=".7" height="1.4" fill="#0E5AA7"/><rect x="2.2" y="2.9" width=".4" height=".7" fill="#F2EFE4"/></g>';
+    case 'busShelter':
+      return '<g transform="' + TF(m.x, d, s) + '"><rect x="-2" y="0" width="4" height=".1" fill="#3C464B"/>'
+        + '<rect x="-2" y="2.25" width="4" height=".16" fill="#0E5AA7"/><rect x="-1.9" y=".1" width="3.8" height="2.05" fill="#8FA9B5" opacity=".2"/>'
+        + '<rect x="1.75" y="0" width=".12" height="2.25" fill="#879197"/></g>';
+    case 'light': {
+      var on = m.state || 'green';
+      var col = on === 'green' ? '#2EC66B' : on === 'red' ? '#E23B2E' : '#E9B01E';
+      return '<g transform="' + TF(m.x, d, s) + '"><rect x="-.06" y="0" width=".12" height="4.1" fill="#4C565B"/>'
+        + '<rect x="-.26" y="3.5" width=".52" height="1.5" rx=".1" fill="#1D2427"/>'
+        + '<circle cx="0" cy="4.68" r=".14" fill="' + (on === 'red' ? col : '#3A2220') + '"/>'
+        + '<circle cx="0" cy="4.25" r=".14" fill="' + (on === 'amber' ? col : '#3A3320') + '"/>'
+        + '<circle cx="0" cy="3.82" r=".14" fill="' + (on === 'green' ? col : '#1F3A28') + '"/></g>';
+    }
+    case 'zebra': {
+      var x0 = -half + .35;
+      o = '';
+      for (i = 0; i < 8; i++) o += '<polygon points="' + dashPoly(x0 + i * .82 + .24, .46, m.d0, m.d1, s) + '" fill="#F1EDE0"/>';
+      return o;
+    }
+    case 'fietspad':
+      return '<polygon points="' + stripPoly(half + 1.85, 2.3, s) + '" fill="#8E4A3B"/><polygon points="' + stripPoly(half + .72, .1, s) + '" fill="#C9C3B2" opacity=".8"/>';
+    case 'sideRoad': {
+      var dd = m.d == null ? 32 : m.d, L = 9.5;
+      return '<polygon points="' + [[half, dd], [half + L, dd - 1.6], [half + L, dd + 9.4], [half, dd + 11]].map(function (p) { return f(SX(p[0], p[1], s)) + ',' + f(SY(p[1])); }).join(' ') + '" fill="#3A4045"/>';
+    }
+    case 'teeth': {
+      o = '';
+      for (i = 0; i < 5; i++) {
+        var tx = (m.x || 0) - 2 + i * .95;
+        o += '<polygon points="' + [[tx - .3, m.d - .55], [tx + .3, m.d - .55], [tx, m.d]].map(function (p) { return f(SX(p[0], p[1], s)) + ',' + f(SY(p[1])); }).join(' ') + '" fill="#F1EDE0"/>';
+      }
+      return o;
+    }
+    case 'guard':
+      o = '';
+      for (i = 6; i < 24; i++) {
+        var gd = 8 + i * 6;
+        o += '<rect x="' + f(SX(-half - .75, gd, s) - 1) + '" y="' + f(SY(gd, .8)) + '" width="2" height="' + f(KP(gd) * .5) + '" fill="#8A9296" opacity=".85"/>';
+      }
+      return o;
+    case 'onramp': {
+      return '<polygon points="' + [[half + .2, 30], [half + 11, 18], [half + 11, 52], [half + .2, 62]].map(function (p) { return f(SX(p[0], p[1], s)) + ',' + f(SY(p[1])); }).join(' ') + '" fill="#3A4045"/>';
+    }
+    case 'leaves':
+      o = '';
+      for (i = 0; i < 26; i++) {
+        var ld = m.d0 + (m.d1 - m.d0) * ((i * 37) % 100) / 100;
+        var lx = (m.x || 0) + Math.sin(i * 2.1) * 1.5;
+        o += '<ellipse cx="' + f(SX(lx, ld, s)) + '" cy="' + f(SY(ld)) + '" rx="' + f(KP(ld) * .11) + '" ry="' + f(KP(ld) * .06) + '" fill="#9A6B2E" opacity=".7"/>';
+      }
+      return o;
+    case 'crossing':
+      return '<polygon points="' + dashPoly(0, half * 2 - .5, m.d - .3, m.d + .1, s) + '" fill="#F1EDE0" opacity=".9"/>';
+    case 'junctionRoad': {
+      var jd = m.d, jw = 9;
+      function qd(xa, xb, da, db) {
+        return [[xa, da], [xb, da], [xb, db], [xa, db]].map(function (q) { return f(SX(q[0], q[1], s)) + ',' + f(SY(q[1])); }).join(' ');
+      }
+      var o2 = '<polygon points="' + qd(-12, 12, jd, jd + jw) + '" fill="#3B4145"/>';
+      o2 += '<polygon points="' + qd(-12, 12, jd, jd + .16) + '" fill="#EDE8D6" opacity=".8"/>';
+      o2 += '<polygon points="' + qd(-12, 12, jd + jw - .16, jd + jw) + '" fill="#EDE8D6" opacity=".8"/>';
+      for (var cx2 = -11; cx2 < 11; cx2 += 2.2) {
+        o2 += '<polygon points="' + qd(cx2, cx2 + 1.1, jd + jw / 2 - .07, jd + jw / 2 + .07) + '" fill="#EDE8D6" opacity=".4"/>';
+      }
+      return o2;
+    }
+  }
+  return '';
+}
+
+/* ── 배경 ───────────────────────────────────────────── */
+function skyColors(s) {
+  if (s.weather === 'fog') return ['#C1CACE', '#DCE1E1'];
+  if (s.weather === 'rain' || s.weather === 'wet') return ['#93A4AE', '#C6D0D3'];
+  return ['#AFBFCC', '#E3E8E8'];
+}
+function scenery(s) {
+  var out = [], half = s.halfW || 3.2, seed = (s.id || 1) * 977 + 13;
+  function r() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  if (s.flags && s.flags.motorway) {
+    for (var md = 34; md < 150; md += 8) {
+      out.push({ t: 'tree', x: -(half + 13 + r() * 7), d: md, h: 7 + r() * 5 });
+      out.push({ t: 'tree', x: (half + 14 + r() * 7), d: md + 4, h: 7 + r() * 5 });
+    }
+    return out;
+  }
+  var d = 17;
+  while (d < 145) {
+    for (var side = -1; side <= 1; side += 2) {
+      if (s.flags && s.flags.sideRight && side > 0 && d > 18 && d < 50) continue;
+      var x = side * (half + 2.0 + r() * 5.2), t = r();
+      if (s.flags && s.flags.town) {
+        if (t < .42) out.push({ t: 'house', x: x, d: d, h: 6 + r() * 3.4, w: 5 + r() * 3, c: ['#8A5B46', '#94634C', '#7C5040', '#9C6E55'][(Math.round(r() * 3))] });
+        else if (t < .74) out.push({ t: 'tree', x: x, d: d, h: 5 + r() * 3.5 });
+        else out.push({ t: 'hedge', x: x, d: d });
+      } else {
+        if (t < .68) out.push({ t: 'tree', x: x, d: d, h: 5 + r() * 5 });
+        else out.push({ t: 'hedge', x: x, d: d });
+      }
+    }
+    d += 5.5 + r() * 5;
+  }
+  if (s.flags && s.flags.town) {
+    for (var ld = 24; ld < 140; ld += 26) out.push({ t: 'lamp', x: half + 1.15, d: ld });
+  }
+  return out;
+}
+
+function dashMarkup(s, t) {
+  if (s.flags && s.flags.erf) return '';
+  var lanes = laneXs(s), phase = clipPhase(s, t), out = '', i, li;
+  for (li = 0; li < Math.max(1, lanes.length); li++) {
+    var xc = lanes.length ? lanes[li] : 0;
+    for (i = 0; i < 18; i++) {
+      var d0 = 4 + i * 6 - phase;
+      if (d0 < 4) continue;
+      out += '<polygon points="' + dashPoly(xc, .12, d0, d0 + 3, s) + '" fill="#EDE8D6" opacity=".82"/>';
+    }
+  }
+  return out;
+}
+
+function sceneSvg(s, t) {
+  var half = s.halfW || 3.2, sky = skyColors(s), i, d;
+  var marks = scenery(s).concat(s.marks || []).sort(function (a, b) { return (b.d || 0) - (a.d || 0); });
+  var od = '';
+  for (i = 0; i < marks.length; i++) od += markSvg(marks[i], s);
+
+  var dashSvg = '<g id="dashG">' + dashMarkup(s, t || 0) + '</g>';
+
+  var actSvg = '';
+  var actors = s.actors || [];
+  for (i = 0; i < actors.length; i++) {
+    var p = actorPos(actors[i], t || 0, s);
+    actSvg += '<g class="act" opacity="' + (p.d < 2.4 ? 0 : 1) + '" transform="' + actorTf(actors[i], t || 0, s) + '">' + actorShape(actors[i]).slice(3, -4) + '</g>';
+  }
+
+  var rain = '', fog = '', wiper = '';
+  if (s.weather === 'rain' || s.weather === 'wet') {
+    var rl = '';
+    for (i = 0; i < 34; i++) {
+      var rx = (i * 53) % 430 - 15, ry = (i * 97) % 260 - 30;
+      rl += '<line x1="' + rx + '" y1="' + ry + '" x2="' + (rx - 7) + '" y2="' + (ry + 19) + '"/>';
+    }
+    rain = '<g stroke="#DDE8EC" stroke-width=".7" opacity=".34">' + rl
+      + '<animateTransform attributeName="transform" type="translate" from="6 -30" to="-10 40" dur=".5s" repeatCount="indefinite"/></g>';
+  }
+  if (s.weather === 'fog') {
+    fog = '<rect x="0" y="' + (HZ - 2) + '" width="400" height="' + (VH - HZ + 2) + '" fill="url(#fogG)"/>';
+  }
+  if (s.weather === 'rain' || s.weather === 'wet') {
+    wiper = '<g opacity=".4"><line x1="58" y1="256" x2="152" y2="200" stroke="#0A0D0E" stroke-width="3.4" stroke-linecap="round">'
+      + '<animateTransform attributeName="transform" type="rotate" values="-24 58 256; 14 58 256; -24 58 256" dur="2.6s" repeatCount="indefinite"/></line></g>';
+  }
+
+  var horizon = '<path d="M0 ' + HZ + ' L400 ' + HZ + ' L400 ' + (HZ + 3) + ' L0 ' + (HZ + 3) + ' Z" fill="#4C6141" opacity=".55"/>';
+  if (s.flags && s.flags.town) {
+    horizon = '<g opacity=".4">';
+    for (i = 0; i < 22; i++) horizon += '<rect x="' + (i * 19 + 3) + '" y="' + (HZ - 9 - (i % 3) * 4) + '" width="13" height="' + (12 + (i % 3) * 4) + '" fill="#5A5C52"/>';
+    horizon += '</g>';
+  }
+
+  return '<svg class="world" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">'
+    + '<defs>'
+    + '<linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + sky[0] + '"/><stop offset="1" stop-color="' + sky[1] + '"/></linearGradient>'
+    + '<linearGradient id="asph" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4E5457"/><stop offset=".35" stop-color="#3D4347"/><stop offset="1" stop-color="#2F3538"/></linearGradient>'
+    + '<linearGradient id="fogG" gradientUnits="userSpaceOnUse" x1="0" y1="96" x2="0" y2="250"><stop offset="0" stop-color="#D9DEDE" stop-opacity=".96"/><stop offset=".18" stop-color="#D4D9D9" stop-opacity=".62"/><stop offset=".45" stop-color="#CFD5D5" stop-opacity=".26"/><stop offset="1" stop-color="#CBD1D1" stop-opacity=".05"/></linearGradient>'
+    + '<radialGradient id="vig" cx=".5" cy=".46" r=".78"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></radialGradient>'
+    + '<linearGradient id="glare" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".1"/><stop offset=".45" stop-color="#FFFFFF" stop-opacity=".02"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>'
+    + '</defs>'
+    + '<rect width="400" height="' + (HZ + 6) + '" fill="url(#skyG)"/>'
+    + horizon
+    + '<rect y="' + HZ + '" width="400" height="' + (VH - HZ) + '" fill="' + (s.weather === 'fog' ? '#7E8B72' : s.weather === 'rain' || s.weather === 'wet' ? '#5E7350' : '#6E8152') + '"/>'
+    + '<polygon points="' + roadPoly(s) + '" fill="url(#asph)"/>'
+    + '<polygon points="' + stripPoly(-(half - .16), .12, s) + '" fill="#EDE8D6" opacity=".85"/>'
+    + '<polygon points="' + stripPoly(half - .16, .12, s) + '" fill="#EDE8D6" opacity=".85"/>'
+    + dashSvg
+    + od
+    + '<g>' + actSvg + '</g>'
+    + '<path d="M-10 258 L-10 246 Q200 216 410 246 L410 258 Z" fill="#1C2225"/>'
+    + '<path d="M-10 246 Q200 216 410 246" stroke="#5B696F" stroke-width="1.4" fill="none" opacity=".5"/>'
+    + wiper
+    + rain
+    + fog
+    + '<rect width="400" height="250" fill="url(#glare)"/>'
+    + '<rect width="400" height="250" fill="url(#vig)"/>'
+    + '</svg>';
+}
+
+/* ── 미러 · 타이머 ─────────────────────────────────── */
+function mirrorSvg(kind) {
+  var s = '<svg viewBox="0 0 86 47" xmlns="http://www.w3.org/2000/svg">'
+    + '<rect width="86" height="47" fill="#253237"/>'
+    + '<rect width="86" height="20" fill="#5D747E"/>'
+    + '<polygon points="22,47 64,47 50,20 36,20" fill="#333B3F"/>'
+    + '<polygon points="41,47 45,47 44,20 42,20" fill="#C9C4B2" opacity=".55"/>'
+    + '<polygon points="19,47 23,47 37,20 35,20" fill="#EDE8D6" opacity=".5"/>'
+    + '<polygon points="63,47 67,47 51,20 49,20" fill="#EDE8D6" opacity=".5"/>';
+  if (kind === 'cyclist') {
+    s += '<g transform="translate(56,26) scale(1.15)">'
+      + '<circle cx="0" cy="9" r="6" fill="none" stroke="#12181B" stroke-width="1.6"/>'
+      + '<circle cx="13" cy="9" r="6" fill="none" stroke="#12181B" stroke-width="1.6"/>'
+      + '<path d="M0 9 L6 0 L13 9 M6 0 L9 9" stroke="#12181B" stroke-width="1.5" fill="none"/>'
+      + '<path d="M6 0 L7 -7" stroke="#12181B" stroke-width="2"/>'
+      + '<circle cx="7" cy="-10" r="2.6" fill="#12181B"/>'
+      + '<circle cx="0" cy="9" r="1.1" fill="#E4483F"/></g>';
+  } else if (kind === 'car') {
+    s += '<g transform="translate(43,26) scale(.55)">'
+      + '<rect x="-9" y="0" width="18" height="12" rx="3" fill="#8A9296"/>'
+      + '<rect x="-6" y="-6" width="12" height="7" rx="2" fill="#6E7579"/></g>';
+  }
+  s += '<rect x="0" y="0" width="86" height="47" fill="url(#mg)"/></svg>';
+  return s.replace('<svg ', '<svg ').replace('</svg>', '<defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#AFC6CF" stop-opacity=".16"/><stop offset="1" stop-color="#0A0E10" stop-opacity=".28"/></linearGradient></defs></svg>');
+}
+
+function timerSvg(left, on) {
+  var C = 2 * Math.PI * 15.5, off = C * (1 - clamp(left, 0, 1));
+  var col = left <= .25 ? '#E4483F' : '#E9C63B';
+  if (!on) {
+    return '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="15.5" fill="rgba(6,8,9,.62)" stroke="rgba(255,255,255,.22)" stroke-width="2"/>'
+      + '<path d="M19 17 L31 24 L19 31 Z" fill="#EDE6D2"/></svg>';
+  }
+  return '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="15.5" fill="rgba(6,8,9,.62)" stroke="rgba(255,255,255,.18)" stroke-width="3"/>'
+    + '<circle cx="24" cy="24" r="15.5" fill="none" stroke="' + col + '" stroke-width="3" stroke-linecap="round"'
+    + ' stroke-dasharray="' + f(C) + '" stroke-dashoffset="' + f(off) + '" transform="rotate(-90 24 24)"/>'
+    + '<text x="24" y="29" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-size="17" font-weight="600" fill="#F2ECD8">' + Math.ceil(clamp(left, 0, 1) * 8) + '</text></svg>';
+}
+
+/* ── 위험 날씨 아이콘 ─────────────────────────────── */
+function wxIcon(w) {
+  if (w === 'rain' || w === 'wet') return '<svg viewBox="0 0 24 24" fill="none" stroke="#8FB6C8" stroke-width="2"><path d="M5 13a4 4 0 0 1 .6-7.9A5.5 5.5 0 0 1 16 6a3.5 3.5 0 0 1 .5 7"/><path d="M8 17l-1 3M12 17l-1 3M16 17l-1 3"/></svg>';
+  if (w === 'fog') return '<svg viewBox="0 0 24 24" fill="none" stroke="#B9C6C9" stroke-width="2"><path d="M3 9h18M5 13h14M3 17h16"/></svg>';
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="#E9C63B" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19"/></svg>';
+}
+
+/* ═══════════════════════════════════════════════════════════
+   교차로 도식 (voorrang 퀴즈)
+   ═══════════════════════════════════════════════════════════ */
+var JC = { w: 320, h: 230, cx: 160, cy: 112, rw: 54 };
+var DIRR = { n: 0, e: 90, s: 180, w: 270 };
+
+function chipTxt(txt, color, x, y, w) {
+  w = w || (txt.length > 2 ? 22 : 14);
+  return '<g><rect x="' + (x - w / 2) + '" y="' + (y - 7) + '" width="' + w + '" height="14" rx="4" fill="' + color + '"/>'
+    + '<text x="' + x + '" y="' + (y + 3.5) + '" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-size="9.5" font-weight="700" fill="#F6F3E8">' + txt + '</text></g>';
+}
+function topCar(color, label, o) {
+  o = o || {};
+  var s = ''
+    + '<rect x="-9" y="-16" width="18" height="32" rx="5.2" fill="' + color + '" stroke="rgba(0,0,0,.32)" stroke-width=".9"/>'
+    + '<rect x="-7" y="-12" width="14" height="7" rx="2.4" fill="#0F1A21" opacity=".6"/>'
+    + '<rect x="-7" y="5" width="14" height="6" rx="2.4" fill="#0F1A21" opacity=".38"/>'
+    + '<rect x="-7.6" y="-14.6" width="3" height="2.8" rx="1.2" fill="' + (o.indicator ? '#FFB01F' : '#F3EFE0') + '"/>'
+    + '<rect x="4.6" y="-14.6" width="3" height="2.8" rx="1.2" fill="#F3EFE0"/>';
+  return s;
+}
+function carGroup(x, y, dir, color, label, o) {
+  o = o || {};
+  var rot = DIRR[dir] || 0;
+  var s = '<g transform="translate(' + x + ',' + y + ') rotate(' + rot + ')">' + topCar(color, label, o) + '</g>';
+  if (label) s += chipTxt(label, o.chip || '#26333A', x, y - 26);
+  return s;
+}
+function arrowLocal(turn) {
+  var d = turn === 'l' ? 'M0 -18 L0 -36 Q0 -46 -12 -46 L-28 -46'
+    : turn === 'r' ? 'M0 -18 L0 -36 Q0 -46 12 -46 L28 -46'
+      : 'M0 -18 L0 -50';
+  return '<path d="' + d + '" stroke="#F4E14A" stroke-width="2.2" stroke-dasharray="5 4" fill="none" opacity=".9"/>'
+    + '<path d="M-4 -50 L0 -56 L4 -50" stroke="#F4E14A" stroke-width="2.2" fill="none" opacity=".9"/>';
+}
+function teethRow(kind, cyOffset) {
+  var o = '', i, tri, x, y, cy = JC.cy + (cyOffset || 0);
+  for (i = 0; i < 6; i++) {
+    if (kind === 's') { x = JC.cx - 20 + i * 8; y = cy + JC.rw / 2 + 6; tri = [[x - 3.4, y], [x + 3.4, y], [x, y - 7]]; }
+    else if (kind === 'n') { x = JC.cx - 20 + i * 8; y = cy - JC.rw / 2 - 6; tri = [[x - 3.4, y], [x + 3.4, y], [x, y + 7]]; }
+    else if (kind === 'e') { y = cy - 20 + i * 8; x = JC.cx + JC.rw / 2 + 6; tri = [[x, y - 3.4], [x, y + 3.4], [x - 7, y]]; }
+    else { y = cy - 20 + i * 8; x = JC.cx - JC.rw / 2 - 6; tri = [[x, y - 3.4], [x, y + 3.4], [x + 7, y]]; }
+    o += '<polygon points="' + tri.map(function (p) { return f(p[0]) + ',' + f(p[1]); }).join(' ') + '" fill="#F4F0E2"/>';
+  }
+  return o;
+}
+function roundTeeth(y) {
+  var o = '', i, x, tri;
+  for (i = 0; i < 6; i++) {
+    x = JC.cx - 20 + i * 8;
+    tri = [[f(x - 3.4), y], [f(x + 3.4), y], [f(x), y - 7]];
+    o += '<polygon points="' + tri.map(function (p) { return p[0] + ',' + p[1]; }).join(' ') + '" fill="#F4F0E2"/>';
+  }
+  return o;
+}
+function juncSign(kind, x, y, rot) {
+  return '<g transform="translate(' + x + ',' + y + ') rotate(' + (rot || 0) + ')">'
+    + '<rect x="-1.3" y="-21" width="2.6" height="21" fill="#9AA1A4"/>'
+    + '<g transform="translate(0,-26) scale(.62)">' + signArt(kind) + '</g></g>';
+}
+function busTop(o) {
+  o = o || {};
+  return '<rect x="-11" y="-24" width="22" height="48" rx="4" fill="#EDEEE8" stroke="rgba(0,0,0,.3)" stroke-width=".9"/>'
+    + '<rect x="-11" y="6" width="22" height="18" rx="3" fill="#0E5AA7"/>'
+    + '<rect x="-8" y="-19" width="16" height="20" rx="2" fill="#1A242A" opacity=".55"/>'
+    + '<rect x="-8" y="-19" width="16" height="4" rx="1" fill="#E9A11C"/>'
+    + '<rect x="-10" y="-22" width="3.4" height="2.8" rx="1" fill="' + (o.indicator ? '#FFB01F' : '#F3EFE0') + '"/>'
+    + '<rect x="6.6" y="-22" width="3.4" height="2.8" rx="1" fill="#F3EFE0"/>';
+}
+
+function juncSvg(spec) {
+  var s = '<svg viewBox="0 0 320 230" xmlns="http://www.w3.org/2000/svg">';
+  var x0 = JC.cx - JC.rw / 2, x1 = JC.cx + JC.rw / 2, y0 = JC.cy - JC.rw / 2, y1 = JC.cy + JC.rw / 2;
+
+  if (spec.type === 'cross') {
+    var arms = spec.arms || ['n', 's', 'e', 'w'];
+    s += '<rect width="320" height="230" fill="#6E8152"/>';
+    s += '<g opacity=".1" stroke="#42542F" stroke-width="12">';
+    for (var k = 0; k < 8; k++) s += '<line x1="-20" y1="' + (k * 34) + '" x2="340" y2="' + (k * 34 + 30) + '"/>';
+    s += '</g>';
+    s += '<rect x="0" y="' + y0 + '" width="320" height="' + JC.rw + '" fill="#3A4045"/>';
+    if (arms.indexOf('s') >= 0) s += '<rect x="' + x0 + '" y="' + JC.cy + '" width="' + JC.rw + '" height="' + (230 - JC.cy) + '" fill="#3A4045"/>';
+    if (arms.indexOf('n') >= 0) s += '<rect x="' + x0 + '" y="0" width="' + JC.rw + '" height="' + JC.cy + '" fill="#3A4045"/>';
+    if (spec.gravel) spec.gravel.forEach(function (g) {
+      if (g === 'e') s += '<rect x="' + x1 + '" y="' + y0 + '" width="' + (320 - x1) + '" height="' + JC.rw + '" fill="#7A6A55"/>';
+      if (g === 'w') s += '<rect x="0" y="' + y0 + '" width="' + x0 + '" height="' + JC.rw + '" fill="#7A6A55"/>';
+    });
+    s += '<g stroke="#EDE8D6" stroke-width="1.5" opacity=".75">';
+    s += '<line x1="0" y1="' + (y0 + 1.2) + '" x2="' + x0 + '" y2="' + (y0 + 1.2) + '"/><line x1="' + x1 + '" y1="' + (y0 + 1.2) + '" x2="320" y2="' + (y0 + 1.2) + '"/>';
+    s += '<line x1="0" y1="' + (y1 - 1.2) + '" x2="' + x0 + '" y2="' + (y1 - 1.2) + '"/><line x1="' + x1 + '" y1="' + (y1 - 1.2) + '" x2="320" y2="' + (y1 - 1.2) + '"/>';
+    if (arms.indexOf('n') >= 0) {
+      s += '<line x1="' + (x0 + 1.2) + '" y1="0" x2="' + (x0 + 1.2) + '" y2="' + y0 + '"/><line x1="' + (x1 - 1.2) + '" y1="0" x2="' + (x1 - 1.2) + '" y2="' + y0 + '"/>';
+    }
+    if (arms.indexOf('s') >= 0) {
+      s += '<line x1="' + (x0 + 1.2) + '" y1="' + y1 + '" x2="' + (x0 + 1.2) + '" y2="230"/><line x1="' + (x1 - 1.2) + '" y1="' + y1 + '" x2="' + (x1 - 1.2) + '" y2="230"/>';
+    }
+    s += '</g>';
+    s += '<g stroke="#EDE8D6" stroke-width="1.5" stroke-dasharray="7 7" opacity=".45">'
+      + '<line x1="0" y1="' + JC.cy + '" x2="' + x0 + '" y2="' + JC.cy + '"/><line x1="' + x1 + '" y1="' + JC.cy + '" x2="320" y2="' + JC.cy + '"/>';
+    if (arms.indexOf('n') >= 0) s += '<line x1="' + JC.cx + '" y1="0" x2="' + JC.cx + '" y2="' + y0 + '"/>';
+    if (arms.indexOf('s') >= 0) s += '<line x1="' + JC.cx + '" y1="' + y1 + '" x2="' + JC.cx + '" y2="230"/>';
+    s += '</g>';
+    if (spec.zebra) {
+      s += '<g fill="#F4F0E2">';
+      for (var z = 0; z < 6; z++) s += '<rect x="' + (x1 + 14) + '" y="' + (JC.cy - 24 + z * 9) + '" width="24" height="5"/>';
+      s += '</g>';
+    }
+    if (spec.teeth) spec.teeth.forEach(function (t) { s += teethRow(t); });
+    if (spec.tram) {
+      s += '<g stroke="#B9B2A0" stroke-width="2.4" opacity=".75"><line x1="0" y1="' + (JC.cy - 8) + '" x2="320" y2="' + (JC.cy - 8) + '"/><line x1="0" y1="' + (JC.cy + 8) + '" x2="320" y2="' + (JC.cy + 8) + '"/></g>';
+    }
+    if (spec.signs) spec.signs.forEach(function (g) {
+      var pos = {
+        nw: [x0 - 22, y0 - 4], ne: [x1 + 16, y0 - 4], sw: [x0 - 22, y1 + 16], se: [x1 + 16, y1 + 16]
+      }[g.at] || [20, 20];
+      s += juncSign(g.kind, pos[0], pos[1], g.face === 'w' ? 0 : 0);
+    });
+    if (spec.you) {
+      var yp = { n: [JC.cx + 13, JC.cy + 76], s: [JC.cx - 13, JC.cy - 76], e: [JC.cx + 76, JC.cy + 13], w: [JC.cx - 76, JC.cy - 13] }[spec.you.dir];
+      s += '<g transform="translate(' + yp[0] + ',' + yp[1] + ') rotate(' + DIRR[spec.you.dir] + ')">' + arrowLocal(spec.you.turn) + topCar('#2F6FCA', '', {}) + '</g>';
+      s += chipTxt('나', '#2F6FCA', yp[0], yp[1] - 26);
+    }
+    if (spec.cars) spec.cars.forEach(function (c) {
+      var p = { n: [JC.cx + 13, JC.cy - 76], s: [JC.cx - 13, JC.cy + 76], e: [JC.cx + 76, JC.cy + 13], w: [JC.cx - 76, JC.cy - 13] }[c.at];
+      s += '<g transform="translate(' + p[0] + ',' + p[1] + ') rotate(' + DIRR[c.dir] + ')">' + (c.turn ? arrowLocal(c.turn) : '') + topCar(c.on === 'gravel' ? '#8A7A62' : '#E07A25', '', {}) + '</g>';
+      s += chipTxt(c.label || 'A', '#B85F14', p[0], p[1] - 26);
+    });
+    if (spec.tram) {
+      var tp = { n: [JC.cx + 13, JC.cy - 76], s: [JC.cx - 13, JC.cy + 76], e: [JC.cx + 76, JC.cy + 13], w: [JC.cx - 76, JC.cy - 13] }[spec.tram.at];
+      s += '<g transform="translate(' + tp[0] + ',' + tp[1] + ') rotate(' + DIRR[spec.tram.dir] + ')">'
+        + '<rect x="-10" y="-25" width="20" height="50" rx="6" fill="#0F5EA8" stroke="rgba(0,0,0,.3)"/>'
+        + '<rect x="-7" y="-18" width="14" height="26" rx="2" fill="#DDE8F0" opacity=".92"/>'
+        + '<rect x="-7" y="12" width="14" height="6" rx="1" fill="#DDE8F0" opacity=".6"/></g>';
+      s += chipTxt('TRAM', '#0F5EA8', tp[0], tp[1] - 30, 22);
+    }
+    if (spec.peds) spec.peds.forEach(function (p) {
+      s += '<g><circle cx="' + (x1 + 26) + '" cy="' + (JC.cy + 2) + '" r="5.6" fill="#E8C49A" stroke="#2B3A44" stroke-width="1.1"/>'
+        + '<rect x="' + (x1 + 22) + '" y="' + (JC.cy + 7) + '" width="7.6" height="9" rx="2.4" fill="#3A4A55"/></g>';
+    });
+  }
+
+  if (spec.type === 'round') {
+    var R = 60, rIn = 35, rBike = 71;
+    s += '<rect width="320" height="230" fill="#6E8152"/>';
+    s += '<circle cx="' + JC.cx + '" cy="' + JC.cy + '" r="' + rBike + '" fill="none" stroke="#8E4A3B" stroke-width="10" opacity=".9"/>';
+    s += '<rect x="0" y="' + y0 + '" width="320" height="' + JC.rw + '" fill="#3A4045"/>';
+    s += '<rect x="' + x0 + '" y="0" width="' + JC.rw + '" height="230" fill="#3A4045"/>';
+    s += '<path d="M' + (JC.cx - R) + ' ' + JC.cy + ' a' + R + ' ' + R + ' 0 1 0 ' + (2 * R) + ' 0 a' + R + ' ' + R + ' 0 1 0 ' + (-2 * R) + ' 0 Z M' + (JC.cx - rIn) + ' ' + JC.cy + ' a' + rIn + ' ' + rIn + ' 0 1 1 ' + (2 * rIn) + ' 0 a' + rIn + ' ' + rIn + ' 0 1 1 ' + (-2 * rIn) + ' 0 Z" fill="#3A4045" fill-rule="evenodd"/>';
+    s += '<circle cx="' + JC.cx + '" cy="' + JC.cy + '" r="' + (R - 1.4) + '" fill="none" stroke="#EDE8D6" stroke-width="1.4" opacity=".7"/>';
+    s += '<circle cx="' + JC.cx + '" cy="' + JC.cy + '" r="' + (rIn + 1.2) + '" fill="none" stroke="#EDE8D6" stroke-width="1.4" opacity=".7"/>';
+    s += '<circle cx="' + JC.cx + '" cy="' + JC.cy + '" r="' + (rIn - 2) + '" fill="#5D7048"/>';
+    s += roundTeeth(JC.cy + R + 14);
+    if (spec.you) {
+      var yy = spec.you.at === 'e' ? [JC.cx + 118, JC.cy + 13] : [JC.cx + 13, JC.cy + 104];
+      s += '<g transform="translate(' + yy[0] + ',' + yy[1] + ') rotate(' + (spec.you.at === 'e' ? 90 : 0) + ')">' + arrowLocal(spec.you.exit === 'e' ? 'r' : 's') + topCar('#2F6FCA', '', {}) + '</g>';
+      s += chipTxt('나', '#2F6FCA', yy[0], yy[1] - 26);
+    }
+    if (spec.cars) spec.cars.forEach(function (c) {
+      var a = c.onRing * Math.PI / 180, rr = 47;
+      var px = f(JC.cx + rr * Math.cos(a)), py = f(JC.cy + rr * Math.sin(a));
+      s += '<g transform="translate(' + px + ',' + py + ') rotate(' + f(c.onRing + 90) + ')">' + topCar('#E07A25', '', {}) + '</g>';
+      s += chipTxt(c.label || 'A', '#B85F14', px, py - 26);
+    });
+    if (spec.bikes) spec.bikes.forEach(function (b) {
+      var a = b.onRing * Math.PI / 180, rr = rBike;
+      var px = f(JC.cx + rr * Math.cos(a)), py = f(JC.cy + rr * Math.sin(a));
+      s += '<g transform="translate(' + px + ',' + py + ') rotate(' + f(b.onRing + 90) + ')">'
+        + '<circle cx="0" cy="-6" r="5" fill="none" stroke="#16324A" stroke-width="1.7"/><circle cx="0" cy="6" r="5" fill="none" stroke="#16324A" stroke-width="1.7"/>'
+        + '<circle cx="0" cy="0" r="3.6" fill="#16324A"/></g>';
+      s += chipTxt(b.label || 'F', '#16324A', px, py + 20);
+    });
+    if (spec.legend) {
+      s += '<g font-family="Barlow Condensed,sans-serif" font-size="10" fill="#28323A">'
+        + '<rect x="8" y="204" width="9" height="9" rx="2" fill="#8E4A3B"/><text x="21" y="212">fietspad</text></g>';
+    }
+  }
+
+  if (spec.type === 'road') {
+    s += '<rect width="320" height="230" fill="#6E8152"/>';
+    s += '<rect x="0" y="70" width="320" height="90" fill="#3A4045"/>';
+    s += '<g stroke="#EDE8D6" stroke-width="1.5" opacity=".8"><line x1="0" y1="71.2" x2="320" y2="71.2"/><line x1="0" y1="158.8" x2="320" y2="158.8"/></g>';
+    s += '<g stroke="#EDE8D6" stroke-width="1.5" stroke-dasharray="8 8" opacity=".4"><line x1="0" y1="115" x2="320" y2="115"/></g>';
+    s += '<rect x="214" y="46" width="62" height="20" rx="2" fill="#0E5AA7"/>';
+    s += '<rect x="218" y="50" width="54" height="12" fill="#F4F0E2"/>';
+    s += '<text x="245" y="59.5" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-size="9" font-weight="700" fill="#0E5AA7">HALTE</text>';
+    s += '<g transform="translate(88,131) rotate(90)">' + arrowLocal('s') + topCar('#2F6FCA', '', {}) + '</g>';
+    s += chipTxt('나', '#2F6FCA', 88, 105);
+    s += '<g transform="translate(198,129) rotate(90)">' + busTop({ indicator: true }) + '</g>';
+    s += chipTxt('BUS', '#0E5AA7', 198, 96, 20);
+    s += '<path d="M214 106 q16 -18 30 -22" stroke="#FFB01F" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+    s += '<path d="M238 82 l8 -1 -2 8" stroke="#FFB01F" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+  }
+
+  if (spec.type === 'erf' || spec.type === 'straat') {
+    s += '<rect width="320" height="230" fill="#6E8152"/>';
+    s += '<g fill="#48693C"><ellipse cx="26" cy="24" rx="26" ry="20"/><ellipse cx="292" cy="18" rx="30" ry="22"/><ellipse cx="160" cy="10" rx="34" ry="18"/></g>';
+    s += '<rect x="0" y="62" width="320" height="9" fill="#9AA199"/>';
+    s += '<rect x="0" y="160" width="320" height="9" fill="#9AA199"/>';
+    s += '<rect x="0" y="71" width="320" height="89" fill="#3D4348"/>';
+    s += '<g stroke="#EDE8D6" stroke-width="1.5" stroke-dasharray="9 9" opacity=".35"><line x1="0" y1="115" x2="320" y2="115"/></g>';
+    s += '<g fill="#EDE8D6" opacity=".14" font-family="Barlow Condensed,sans-serif" font-size="30" font-weight="700"><text x="176" y="146">15</text></g>';
+    if (spec.type === 'erf') {
+      s += '<g transform="translate(236,96)">'
+        + '<circle cx="0" cy="0" r="6.5" fill="#E8C49A"/><rect x="-5.6" y="6" width="11.2" height="15" rx="4" fill="#D93A2C"/>'
+        + '<rect x="-5.6" y="20" width="4" height="8" fill="#2B3A44"/><rect x="1.6" y="20" width="4" height="8" fill="#2B3A44"/>'
+        + '<circle cx="26" cy="28" r="6.6" fill="#F2F2EC"/><path d="M19.6 28 a6.4 6.4 0 0 1 12.8 0" fill="#C7261F"/></g>';
+    } else {
+      s += '<g transform="translate(208,104) rotate(90)"><circle cx="0" cy="-8" r="7" fill="none" stroke="#1A2A33" stroke-width="2"/><circle cx="0" cy="9" r="7" fill="none" stroke="#1A2A33" stroke-width="2"/><circle cx="0" cy="0" r="5" fill="#1A2A33"/></g>';
+      s += '<g transform="translate(238,112) rotate(90)"><circle cx="0" cy="-8" r="7" fill="none" stroke="#1A2A33" stroke-width="2"/><circle cx="0" cy="9" r="7" fill="none" stroke="#1A2A33" stroke-width="2"/><circle cx="0" cy="0" r="5" fill="#1A2A33"/></g>';
+    }
+    var kind = spec.type === 'erf' ? 'erf' : 'fiets';
+    var lbl = spec.type === 'erf' ? 'ERF · max 15 km/h' : 'FIETSSTRAAT · 30 km/h';
+    s += '<g transform="translate(58,71)"><rect x="-1.6" y="-46" width="3.2" height="46" fill="#8E979B"/>'
+      + '<g transform="translate(0,-58) scale(1.15)">' + signArt(kind) + '</g></g>';
+    s += '<text x="58" y="196" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-size="11" font-weight="700" fill="#2B3A44">' + lbl + '</text>';
+  }
+  return s + '</svg>';
+}
+
+
+/* ═══════════════════════════════════════════════════════════
+   WIRE — 화면 조립 · 재생 · 채점 · 저장
+   ═══════════════════════════════════════════════════════════ */
+var $ = function (q, r) { return (r || document).querySelector(q); };
+var $$ = function (q, r) { return Array.prototype.slice.call((r || document).querySelectorAll(q)); };
+var CFG_KEY = 'nl_cbr_cfg';
+
+function lsGet(k) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+function lsDel(k) { try { localStorage.removeItem(k); } catch (e) { } }
+function qKey(id) { return 'nl_cbr_q_' + id; }
+function vKey(id) { return 'nl_cbr_v_' + id; }
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+var S = { tab: 'haz', hi: 0, vi: 0, t: 0, playing: false, raf: 0, last: 0, timerOn: true };
+
+/* ── 탭 ─────────────────────────────────────────────── */
+function setTab(t) {
+  S.tab = t;
+  $$('.tab').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.tab === t)); });
+  $$('.pane').forEach(function (p) { p.classList.toggle('on', p.id === 'pane-' + t); });
+  if (t !== 'haz') stopClip();
+  if (t === 'not') renderNotes();
+  window.scrollTo({ top: 0, behavior: 'auto' });
+}
+$$('.tab').forEach(function (b) { b.addEventListener('click', function () { setTab(b.dataset.tab); }); });
+
+/* ── 공통 ───────────────────────────────────────────── */
+function buildMeta() {
+  var s = HAZ[S.hi], r = 0, n = 0;
+  lsGet('nl_cbr_q_stats');
+  HAZ.forEach(function (h) { var v = lsGet(qKey(h.id)); if (v) { n++; if (v.ok) r++; } });
+  var el = $('#hazMeta');
+  el.innerHTML = ''
+    + '<span class="chip"><b>' + s.speed + '</b> km/h</span>'
+    + '<span class="chip">' + s.wx + '</span>'
+    + '<span class="chip">' + (S.timerOn ? '8초 클립 · 타이머 ON' : '8초 클립 · 반복 재생') + '</span>'
+    + '<span class="chip">응답 <b>' + n + '</b> · 정답 <b>' + r + '</b></span>';
+}
+
+function buildStrip() {
+  var el = $('#hazStrip');
+  el.innerHTML = '';
+  HAZ.forEach(function (h, i) {
+    var rec = lsGet(qKey(h.id));
+    var b = document.createElement('button');
+    b.className = 'qn' + (rec ? (rec.ok ? ' ok' : ' ng') : '');
+    b.textContent = pad(i + 1);
+    if (i === S.hi) b.setAttribute('aria-current', 'true');
+    b.onclick = function () { renderHaz(i); };
+    el.appendChild(b);
+  });
+  var cur = el.querySelector('[aria-current="true"]');
+  if (cur) { el.scrollLeft = Math.max(0, cur.offsetLeft - el.clientWidth / 2 + cur.offsetWidth / 2); }
+}
+
+/* ── 위험인지 ───────────────────────────────────────── */
+function renderHaz(i) {
+  stopClip();
+  S.hi = clamp(i, 0, HAZ.length - 1);
+  var s = HAZ[S.hi];
+  $('#sceneHost').innerHTML = sceneSvg(s, 0);
+  $('#mirror').innerHTML = mirrorSvg(s.mirror || 'empty');
+  $('#hudNum').textContent = 'VRAAG ' + pad(S.hi + 1) + ' / ' + HAZ.length;
+  $('#spdNum').textContent = s.speed;
+  $('#spdLimit').textContent = s.limit;
+  $('#wx').innerHTML = wxIcon(s.weather) + '<span>' + s.wx + '</span>';
+  $('#hazTitle').textContent = s.title;
+  $('#hazNl').textContent = s.nl;
+  $('#hazDesc').textContent = s.desc;
+  $$('#hazAnswers .ans').forEach(function (b) {
+    b.classList.remove('good', 'bad'); b.setAttribute('aria-pressed', 'false'); b.disabled = false;
+  });
+  var rec = lsGet(qKey(s.id));
+  if (rec) markAnswer(rec.a, s.correct);
+  renderHazFb(rec);
+  buildMeta(); buildStrip();
+  S.t = 0;
+  drawFrame(0); updateTimer(1);
+  startClip();
+}
+
+function markAnswer(pick, correct) {
+  $$('#hazAnswers .ans').forEach(function (b) {
+    var a = b.dataset.a;
+    b.classList.toggle('good', a === correct);
+    b.classList.toggle('bad', a === pick && pick !== correct);
+    b.setAttribute('aria-pressed', String(a === pick));
+  });
+}
+
+function renderHazFb(rec) {
+  var el = $('#hazFb'), s = HAZ[S.hi];
+  if (!rec) { el.className = 'fb'; el.innerHTML = ''; return; }
+  var ok = !!rec.ok, ans = ANS[s.correct];
+  el.className = 'fb on';
+  el.dataset.v = ok ? '1' : '0';
+  el.innerHTML = '<div class="verdict"><span class="tag">' + ans.key + ' · ' + ans.nl.toUpperCase() + '</span>'
+    + (ok ? '정답입니다' : '아쉽습니다 — 정답은 ' + ans.nl)
+    + '</div>'
+    + '<div class="ex">' + s.ex + '</div>'
+    + '<div class="cue"><b>판단 포인트</b><br>' + s.cue + '</div>'
+    + '<div class="terms">' + s.terms.map(function (t) { return '<span class="term"><b>' + t[0] + '</b> <span>' + t[1] + '</span></span>'; }).join('') + '</div>'
+    + '<div class="fb-nav"><button class="btn primary" id="fbNext">다음 상황 →</button><button class="btn" id="fbReplay">이 장면 다시</button></div>';
+  $('#fbNext').onclick = function () { renderHaz((S.hi + 1) % HAZ.length); };
+  $('#fbReplay').onclick = function () { startClip(); };
+}
+
+function answerHaz(a) {
+  var s = HAZ[S.hi], prev = lsGet(qKey(s.id));
+  var rec = { a: a, ok: a === s.correct ? 1 : 0, n: ((prev && prev.n) || 0) + 1 };
+  lsSet(qKey(s.id), rec);
+  markAnswer(a, s.correct);
+  renderHazFb(rec);
+  buildMeta(); buildStrip();
+  if (!S.playing) { drawFrame(S.t); }
+}
+
+$$('#hazAnswers .ans').forEach(function (b) {
+  b.addEventListener('click', function () { answerHaz(b.dataset.a); });
+});
+
+/* ── 재생 루프 ──────────────────────────────────────── */
+function drawFrame(t) {
+  var s = HAZ[S.hi], host = $('#sceneHost');
+  var g = host.querySelector('#dashG');
+  if (g) g.innerHTML = dashMarkup(s, t);
+  var acts = host.querySelectorAll('g.act');
+  for (var i = 0; i < acts.length; i++) {
+    var a = s.actors[i];
+    if (!a) continue;
+    acts[i].setAttribute('transform', actorTf(a, t, s));
+    acts[i].setAttribute('opacity', actorPos(a, t, s).d < 2.4 ? '0' : '1');
+  }
+  $('#clipFill').style.width = (clamp(t / 8, 0, 1) * 100) + '%';
+}
+function updateTimer(frac) { $('#timer').innerHTML = timerSvg(frac, S.timerOn); }
+
+function startClip() {
+  stopClip();
+  S.t = 0; S.last = 0; S.playing = true;
+  drawFrame(0); updateTimer(1 - 0 / 8);
+  S.raf = requestAnimationFrame(loop);
+}
+function stopClip() {
+  S.playing = false;
+  if (S.raf) cancelAnimationFrame(S.raf);
+  S.raf = 0;
+}
+function loop(ts) {
+  if (!S.playing || S.tab !== 'haz') return;
+  if (!S.last) S.last = ts;
+  var dt = Math.min(0.08, (ts - S.last) / 1000);
+  S.last = ts;
+  S.t += dt;
+  if (S.t >= 8) {
+    if (S.timerOn) { S.t = 8; drawFrame(8); updateTimer(0); S.playing = false; return; }
+    S.t -= 8;
+  }
+  drawFrame(S.t);
+  if (S.timerOn) updateTimer(1 - S.t / 8);
+  else updateTimer(1);
+  S.raf = requestAnimationFrame(loop);
+}
+
+$('#btnReplay').addEventListener('click', startClip);
+$('#swTimer').addEventListener('click', function () {
+  S.timerOn = !S.timerOn;
+  $('#swTimer').setAttribute('aria-checked', String(S.timerOn));
+  lsSet(CFG_KEY, { timer: S.timerOn });
+  buildMeta(); updateTimer(1);
+  startClip();
+});
+$('#swTimer').addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#swTimer').click(); } });
+
+/* ── 우선순위 퀴즈 ──────────────────────────────────── */
+function renderVoo(i) {
+  S.vi = clamp(i, 0, VOOR.length - 1);
+  var q = VOOR[S.vi], rec = lsGet(vKey(q.id));
+  $('#vooNum').textContent = 'VRAAG ' + pad(S.vi + 1) + ' / ' + VOOR.length;
+  $('#vooDiagram').innerHTML = juncSvg(q.dg);
+  $('#vooQ').textContent = q.q;
+  var box = $('#vooOpts');
+  box.innerHTML = '';
+  q.opts.forEach(function (txt, idx) {
+    var b = document.createElement('button');
+    b.className = 'opt';
+    b.dataset.i = idx;
+    b.setAttribute('aria-pressed', String(!!rec && rec.a === idx));
+    b.innerHTML = '<span class="k">' + 'ABCD'[idx] + '</span><span>' + txt + '</span>';
+    b.onclick = function () { answerVoo(idx); };
+    box.appendChild(b);
+  });
+  if (rec) revealVoo(rec); else { $('#vooFb').className = 'fb'; $('#vooFb').innerHTML = ''; }
+  var n = 0; VOOR.forEach(function (v) { if (lsGet(vKey(v.id))) n++; });
+  $('#vooProg').textContent = n + ' / ' + VOOR.length + ' 응답';
+  buildVooStrip();
+}
+
+function revealVoo(rec) {
+  var q = VOOR[S.vi];
+  $$('#vooOpts .opt').forEach(function (b) {
+    var i = Number(b.dataset.i);
+    b.classList.toggle('good', i === q.a);
+    b.classList.toggle('bad', i === rec.a && rec.a !== q.a);
+  });
+  var el = $('#vooFb');
+  el.className = 'fb on';
+  el.dataset.v = rec.ok ? '1' : '0';
+  el.innerHTML = '<div class="verdict"><span class="tag">' + q.term.toUpperCase() + '</span>' + (rec.ok ? '정답입니다' : '아쉽습니다 — 정답은 ' + 'ABCD'[q.a]) + '</div>'
+    + '<div class="ex">' + q.ex + '</div>'
+    + (rec.ok ? '' : '<div class="cue"><b>고른 답</b><br>' + q.opts[rec.a] + '</div>');
+}
+
+function answerVoo(i) {
+  var q = VOOR[S.vi], prev = lsGet(vKey(q.id));
+  var rec = { a: i, ok: i === q.a ? 1 : 0, n: ((prev && prev.n) || 0) + 1 };
+  lsSet(vKey(q.id), rec);
+  $$('#vooOpts .opt').forEach(function (b) { b.setAttribute('aria-pressed', String(Number(b.dataset.i) === i)); });
+  revealVoo(rec);
+  var n = 0; VOOR.forEach(function (v) { if (lsGet(vKey(v.id))) n++; });
+  $('#vooProg').textContent = n + ' / ' + VOOR.length + ' 응답';
+  buildVooStrip();
+}
+
+function buildVooStrip() {
+  var el = $('#vooStrip');
+  el.innerHTML = '';
+  VOOR.forEach(function (v, i) {
+    var rec = lsGet(vKey(v.id));
+    var b = document.createElement('button');
+    b.className = 'qn' + (rec ? (rec.ok ? ' ok' : ' ng') : '');
+    b.textContent = pad(i + 1);
+    if (i === S.vi) b.setAttribute('aria-current', 'true');
+    b.onclick = function () { renderVoo(i); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    el.appendChild(b);
+  });
+}
+$('#vooPrev').addEventListener('click', function () { renderVoo((S.vi - 1 + VOOR.length) % VOOR.length); });
+$('#vooNext').addEventListener('click', function () { renderVoo((S.vi + 1) % VOOR.length); });
+
+/* ── 요약 & 오답노트 ────────────────────────────────── */
+var SIGN_TILES = [
+  ['b1', 'B1 우선도로', '교차로마다 우선'],
+  ['b2', 'B2 우선 끝', '여기서부터 동등'],
+  ['b3', 'B3 우선교차로', '이번 교차로만'],
+  ['b6', 'B6 양보', '좌우 모두'],
+  ['b7', 'B7 정지', '항상 완전 정지'],
+  ['erf', 'erf', '15km/h·보행자'],
+  ['fiets', 'fietsstraat', '자전거 주인'],
+  ['tram', '트램', '교차로에서 우선'],
+  ['rotonde', '로톤데', '진입 시 양보'],
+  ['spd15', 'erf 속도', '최고 15km/h'],
+  ['slippery', '미끄럼 주의', '젖은 낙엽·비']
+];
+
+function renderNotes() {
+  var ok = 0, ans = 0, wrong = [], total = HAZ.length + VOOR.length;
+  HAZ.forEach(function (h) {
+    var r = lsGet(qKey(h.id));
+    if (r) { ans++; if (r.ok) ok++; else wrong.push({ tab: 'haz', id: h.id, title: h.title, sub: ANS[h.correct].nl + '이 정답' }); }
+  });
+  VOOR.forEach(function (v) {
+    var r = lsGet(vKey(v.id));
+    if (r) { ans++; if (r.ok) ok++; else wrong.push({ tab: 'voo', id: v.id, title: v.q.length > 44 ? v.q.slice(0, 44) + '…' : v.q, sub: v.term + ' · 정답 ' + 'ABCD'[v.a] }); }
+  });
+  var pct = ans ? Math.round(ok / ans * 100) : 0;
+
+  var html = '';
+  html += '<div class="card"><h2 class="dsp">기록 <span class="n">' + ans + '/' + total + ' 응답</span></h2>'
+    + '<div class="score"><span class="big">' + ok + '<small> / ' + ans + '</small></span><span class="sub">응답 ' + ans + '문항 · 정답률 ' + pct + '%<br>남은 문항 ' + (total - ans) + '개</span></div>'
+    + '<div class="meter"><i style="width:' + pct + '%"></i></div>'
+    + (ans ? '' : '<p class="empty">아직 푼 문제가 없습니다. 위험인지 탭에서 장면을 보고 답해 보세요.</p>')
+    + '</div>';
+
+  html += '<div class="card"><h2 class="dsp">3가지 선택, 이렇게 가른다 <span class="n">CBR 파트 1</span></h2>'
+    + '<p class="lead">장면이 끝나기 전에 손가락이 답에 닿아 있어야 합니다. 기준은 “위험이 지금 닿는가”입니다.</p>'
+    + '<div class="k3">'
+    + '<div class="k"><h3><span class="dot" style="background:var(--red)"></span>Remmen</h3><p>위험이 이미 도로 위에 있거나 곷 닿을 때</p><b>아이·공, 브레이크등, 정지 대열, 막힌 교차로, 횡단보도 보행자, 사각지대 자전거</b></div>'
+    + '<div class="k"><h3><span class="dot" style="background:var(--amber)"></span>Gas loslaten</h3><p>위험이 될 수 있지만 아직 닿지 않을 때</p><b>줄어든 시야, 커브·젖은 노면, 맞은편 차, 정류장·버스, 차로 위 자전거</b></div>'
+    + '<div class="k"><h3><span class="dot" style="background:var(--blue)"></span>Niets doen</h3><p>양보 의무가 상대에게 있고 상황이 명확할 때</p><b>우선도로 주행, 본선 합류 상황 — 속도를 갑자기 바꾸지 않는다</b></div>'
+    + '</div></div>';
+
+  html += '<div class="card"><h2 class="dsp">표지판 · 노면표시 <span class="n">Theorie</span></h2>'
+    + '<div class="signs">' + SIGN_TILES.map(function (t) {
+      return '<div class="sg"><svg viewBox="0 0 60 60"><g transform="translate(30,30) scale(1.25)">' + signArt(t[0]) + '</g></svg><b>' + t[1] + '</b><span>' + t[2] + '</span></div>';
+    }).join('') + '</div>'
+    + '<p class="fine"><b>Haaientanden</b> = B6와 같은 뜻(양보). 표지판이 없어도 효력이 있습니다. <b>Rechts gaat voor</b>는 표지·신호가 없을 때만, 비포장도로·출구(uitrit)·트램 앞에서는 예외입니다.</p>'
+    + '</div>';
+
+  html += '<div class="card"><h2 class="dsp">틀린 문제 다시 풀기 <span class="n">' + wrong.length + '</span></h2>';
+  if (!wrong.length) {
+    html += '<p class="empty">' + (ans ? '지금까지 틀린 문제가 없습니다. 좋습니다.' : '답을 하면 틀린 문제가 여기 모입니다.') + '</p>';
+  } else {
+    html += '<div class="wrong">' + wrong.map(function (w, i) {
+      return '<button class="wr" data-go="' + i + '"><span class="t"><b>' + w.title + '</b><span>' + w.sub + '</span></span><span class="go">다시 풀기 →</span></button>';
+    }).join('') + '</div>';
+  }
+  html += '</div>';
+
+  html += '<div class="card"><h2 class="dsp">시험 형식 <span class="n">2025. 4. 이후</span></h2>'
+    + '<p class="lead">CBR 자동차 이론은 2025년 4월부터 <b>30분·50문항 한 번에</b> 방식입니다. 합격은 44문항 이상이고, 그 안에 짧은 애니메이션 상황 문항이 섞여 나와 8초 고정 클립보다 빠를 수 있습니다. 그래서 이 탭은 <b>타이머 8초</b>로 판단 속도를 훈련합니다.</p>'
+    + '<p class="fine">속도별 제동거리 감각: 30km/h 약 13m · 50km/h 약 27m · 80km/h 약 57m · 100km/h 약 83m(반응 1초 포함, 마른 노면 기준). 비·낙엽에서는 더 길어집니다.</p>'
+    + '<button class="reset" id="btnReset">기록 지우기 (내 답안 전체)</button>'
+    + '</div>';
+
+  var pane = $('#pane-not');
+  pane.innerHTML = html;
+  $$('.wr', pane).forEach(function (b) {
+    b.addEventListener('click', function () {
+      var w = wrong[Number(b.dataset.go)];
+      if (w.tab === 'haz') {
+        S.hi = HAZ.map(function (h) { return h.id; }).indexOf(w.id);
+        setTab('haz'); renderHaz(S.hi);
+      } else {
+        S.vi = VOOR.map(function (v) { return v.id; }).indexOf(w.id);
+        setTab('voo'); renderVoo(S.vi);
+      }
+    });
+  });
+  var rb = $('#btnReset');
+  if (rb) rb.addEventListener('click', function () {
+    if (rb.dataset.armed === '1') {
+      HAZ.forEach(function (h) { lsDel(qKey(h.id)); });
+      VOOR.forEach(function (v) { lsDel(vKey(v.id)); });
+      renderNotes(); buildStrip(); buildMeta(); renderVoo(S.vi);
+      var cur = lsGet(qKey(HAZ[S.hi].id));
+      renderHazFb(cur); if (!cur) $$('#hazAnswers .ans').forEach(function (b) { b.classList.remove('good', 'bad'); b.setAttribute('aria-pressed', 'false'); });
+    } else {
+      rb.dataset.armed = '1';
+      rb.textContent = '한 번 더 누르면 지워집니다';
+    }
+  });
+}
+
+/* ── 시작 ───────────────────────────────────────────── */
+(function init() {
+  var cfg = lsGet(CFG_KEY);
+  if (cfg && typeof cfg.timer === 'boolean') S.timerOn = cfg.timer;
+  $('#swTimer').setAttribute('aria-checked', String(S.timerOn));
+  renderHaz(S.hi);
+  renderVoo(0);
+  renderNotes();
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) stopClip();
+  });
+})();
+</script>
+</body>
+</html>

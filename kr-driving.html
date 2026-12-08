@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<script>
+  /* Apply the saved unlock state before first paint, so an unlocked tab
+     never flashes the lock screen. */
+  (function () {
+    try {
+      if (window.sessionStorage.getItem('rp.lock.v1') === 'unlocked') {
+        document.documentElement.className += ' rp-unlocked';
+      }
+    } catch (e) { /* storage blocked: stay locked until the password is entered */ }
+  })();
+</script>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>한국 운전 룰 · 우선순위</title>
+<style>
+:root{
+  color-scheme: light dark;
+  --display: "Do Hyeon", "Pretendard", "Apple SD Gothic Neo", system-ui, sans-serif;
+  --body: "Pretendard", "Apple SD Gothic Neo", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", "Barlow Condensed", ui-monospace, "SF Mono", monospace;
+
+  --bg:#E9ECE3; --bg2:#E0E4D9; --card:#FBFCF7; --ink:#101619; --ink2:#39443F; --muted:#68746F;
+  --line:#C9D0C3; --line2:#AFB9AB;
+  --asphalt:#252B2E; --asphalt2:#1C2225;
+  --ground:#E2E7DA; --road:#596164; --road-edge:rgba(255,255,255,.5); --walk:#D3D9C9;
+  --center:#E5B337; --lane:rgba(255,255,255,.72); --island:#7C9A63; --zone:#E5C43C;
+  --sign:#0C7346; --sign2:#095A37; --accent-ink:#0A5C37;
+  --badgeA:#F2B32C; --badgeB:#4A84E8; --carA:#EEF1EA; --carB:#5F9BF0; --glass:#20303A;
+  --win:#0F8C58; --win-soft:rgba(15,140,88,.10); --lose:#CE3B2F; --lose-soft:rgba(206,59,47,.09);
+  --amber:#E0A21C; --ped:#E4572E;
+  --shadow:0 1px 0 rgba(16,22,25,.04), 0 10px 26px -20px rgba(16,22,25,.55);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0B0F11; --bg2:#111719; --card:#151D20; --ink:#EDF2EC; --ink2:#C3CDC7; --muted:#8B9994;
+    --line:#25312F; --line2:#354340;
+    --asphalt:#070B0C; --asphalt2:#0B1113;
+    --ground:#111A1C; --road:#2F393C; --road-edge:rgba(255,255,255,.3); --walk:#18211F;
+    --center:#D9A92F; --lane:rgba(255,255,255,.6); --island:#4C6B48; --zone:#A98F1F;
+    --sign:#0F8A50; --sign2:#0B6B3E; --accent-ink:#7FE4B0;
+    --carA:#DCE3DB; --carB:#4C82D6; --glass:#0E1A20;
+    --win:#2ABE79; --win-soft:rgba(42,190,121,.14); --lose:#F0655A; --lose-soft:rgba(240,101,90,.13);
+    --amber:#F0B429; --ped:#F0655A;
+    --shadow:none;
+  }
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0; padding:0}
+html{background:var(--bg)}
+body{
+  font-family:var(--body); color:var(--ink); background:var(--bg);
+  overflow-x:hidden; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  -webkit-text-size-adjust:100%; text-size-adjust:100%;
+}
+[hidden]{display:none !important}
+button{font-family:inherit; color:inherit}
+
+/* ---------- header : asphalt ---------- */
+.top{position:sticky; top:0; z-index:40; background:var(--asphalt); padding-top:env(safe-area-inset-top);}
+.top::after{content:""; display:block; height:5px; background:
+  linear-gradient(180deg, var(--center) 0 2px, transparent 2px 5px); opacity:.9}
+.topin{max-width:560px; margin:0 auto; padding:10px 14px 10px}
+.sign{
+  display:flex; align-items:center; gap:10px;
+  background:var(--sign); color:#fff; border:2px solid rgba(255,255,255,.92);
+  border-radius:9px; padding:8px 12px; box-shadow:0 6px 0 -4px rgba(0,0,0,.45);
+}
+.sign-ico{width:30px; height:30px; flex:none; display:grid; place-items:center; border-radius:7px;
+  background:rgba(255,255,255,.14)}
+.sign-ico svg{width:20px; height:20px; display:block}
+.sign h1{font-family:var(--display); font-size:20px; line-height:1.15; margin:0; letter-spacing:.2px;
+  font-weight:400}
+.sign p{font-family:var(--mono); font-size:9.5px; letter-spacing:.12em; margin:3px 0 0; opacity:.8}
+.sign-arrow{display:none; margin-left:auto; opacity:.9}
+.sign-arrow svg{width:54px; height:26px; display:block}
+.tabs{display:flex; gap:6px; margin-top:9px}
+.tab{
+  flex:1 1 0; min-width:0; display:flex; align-items:center; justify-content:center; gap:6px;
+  height:40px; border-radius:8px; border:1.5px solid rgba(255,255,255,.26);
+  background:rgba(255,255,255,.05); color:#CBD4CF;
+  font-size:12.5px; font-weight:700; letter-spacing:-.01em; cursor:pointer;
+  transition:background .16s, color .16s, border-color .16s;
+}
+.tab svg{width:15px; height:15px; flex:none; opacity:.9}
+.tab.is-on{background:var(--sign); border-color:rgba(255,255,255,.55); color:#fff}
+.tab:focus-visible{outline:2px solid var(--center); outline-offset:2px}
+
+/* ---------- layout ---------- */
+main{padding:12px 0 calc(30px + env(safe-area-inset-bottom))}
+.wrap{max-width:560px; margin:0 auto; padding:0 14px}
+.screen{animation:fadein .18s ease}
+@keyframes fadein{from{opacity:0; transform:translateY(3px)} to{opacity:1; transform:none}}
+
+/* ---------- quiz head ---------- */
+.qhead{display:flex; align-items:flex-end; justify-content:space-between; gap:10px; margin:2px 0 8px}
+.qhead .big{font-family:var(--mono); font-size:12px; letter-spacing:.1em; color:var(--muted)}
+.qhead .big b{font-size:18px; color:var(--ink); letter-spacing:0}
+.qhead .stat{font-family:var(--mono); font-size:11px; color:var(--muted); text-align:right; line-height:1.5}
+.qhead .stat b{color:var(--ink2)}
+.bar{height:5px; border-radius:3px; background:var(--line); overflow:hidden; margin-bottom:12px}
+.bar i{display:block; height:100%; background:var(--sign); border-radius:3px; transition:width .3s ease}
+
+.ticks{display:flex; flex-wrap:wrap; gap:4px; margin:0 0 12px}
+.tick{
+  width:18px; height:18px; border-radius:5px; border:1.5px solid var(--line2); background:transparent;
+  color:var(--muted); font-family:var(--mono); font-size:9px; font-weight:700; line-height:1;
+  display:grid; place-items:center; padding:0; cursor:pointer;
+}
+.tick.ok{background:var(--win); border-color:var(--win); color:#04180F}
+.tick.no{background:var(--lose); border-color:var(--lose); color:#fff}
+.tick.now{box-shadow:0 0 0 2px var(--ink)}
+.tick:focus-visible{outline:2px solid var(--sign); outline-offset:2px}
+
+/* ---------- question card ---------- */
+.qcard{background:var(--card); border:1.5px solid var(--line); border-radius:16px; overflow:hidden;
+  box-shadow:var(--shadow)}
+.figure{position:relative; background:var(--ground); border-bottom:1.5px solid var(--line); padding:8px 8px 6px}
+.figTop{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0 4px 6px}
+.cat{font-size:11px; font-weight:800; letter-spacing:-.01em; color:var(--accent-ink);
+  background:var(--win-soft); border:1px solid var(--win-soft); border-radius:999px; padding:3px 9px}
+.figTop .qid{font-family:var(--mono); font-size:10px; color:var(--muted); letter-spacing:.08em}
+.scene{display:block; width:100%; height:auto; border-radius:10px; background:var(--ground)}
+.legend{display:flex; flex-wrap:wrap; gap:10px; padding:6px 5px 1px; font-size:10.5px; color:var(--muted)}
+.legend span{display:flex; align-items:center; gap:4px}
+.legend i{width:9px; height:9px; border-radius:3px; display:inline-block}
+.legend .la{background:var(--badgeA)} .legend .lb{background:var(--badgeB)}
+.legend .lr{border:1.5px dashed var(--line2); background:transparent}
+
+.qbody{padding:13px 14px 14px}
+.qtext{margin:0 0 12px; font-size:16.5px; line-height:1.5; font-weight:700; letter-spacing:-.015em}
+.opts{display:grid; gap:8px}
+.opt{
+  display:flex; align-items:flex-start; gap:10px; width:100%; text-align:left;
+  background:var(--card); border:1.5px solid var(--line); border-radius:12px;
+  padding:12px 12px; font-size:15px; line-height:1.45; font-weight:600; letter-spacing:-.01em;
+  cursor:pointer; transition:border-color .14s, background .14s, transform .1s; min-height:48px;
+}
+.opt .mk{
+  flex:none; width:22px; height:22px; margin-top:1px; display:grid; place-items:center;
+  border-radius:6px; border:1.5px solid var(--line2); color:var(--muted);
+  font-family:var(--mono); font-size:11px; font-weight:700;
+}
+.opt:active{transform:scale(.994)}
+.opt:focus-visible{outline:2px solid var(--sign); outline-offset:2px}
+.opt.is-right{border-color:var(--win); background:var(--win-soft)}
+.opt.is-right .mk{background:var(--win); border-color:var(--win); color:#04180F}
+.opt.is-wrong{border-color:var(--lose); background:var(--lose-soft)}
+.opt.is-wrong .mk{background:var(--lose); border-color:var(--lose); color:#fff}
+.opt[disabled]{cursor:default; opacity:1}
+.opt.dim{opacity:.55}
+
+.reveal{margin-top:12px; border:1.5px solid var(--line); border-radius:13px; background:var(--bg2);
+  padding:12px 13px 13px; animation:pop .22s ease}
+@keyframes pop{from{opacity:0; transform:translateY(4px)} to{opacity:1; transform:none}}
+.verdict{display:flex; align-items:center; gap:7px; font-size:11.5px; font-weight:800; font-family:var(--mono);
+  letter-spacing:.06em; margin-bottom:7px}
+.verdict .pill{padding:2px 8px; border-radius:999px; color:#fff; background:var(--win)}
+.verdict.no .pill{background:var(--lose)}
+.verdict .lawref{margin-left:auto; font-weight:500; color:var(--muted); letter-spacing:0; font-size:10px;
+  text-align:right}
+.first{font-size:15px; font-weight:800; line-height:1.4; margin:0 0 6px; letter-spacing:-.01em}
+.first em{font-style:normal; color:var(--win)}
+.why{margin:0; font-size:13.5px; line-height:1.68; color:var(--ink2)}
+.law{margin:9px 0 0; padding-top:8px; border-top:1px dashed var(--line2);
+  font-family:var(--mono); font-size:10.5px; color:var(--muted); letter-spacing:.01em}
+.next{
+  display:flex; align-items:center; justify-content:center; gap:8px; width:100%; height:50px;
+  margin-top:11px; border:none; border-radius:12px; background:var(--sign); color:#fff;
+  font-size:15.5px; font-weight:800; letter-spacing:-.01em; cursor:pointer;
+}
+.next:active{background:var(--sign2)}
+.next.ghost{background:transparent; border:1.5px solid var(--line2); color:var(--ink)}
+.mini{display:flex; gap:8px; margin-top:9px}
+.mini button{flex:1 1 0; height:42px; border-radius:10px; border:1.5px solid var(--line);
+  background:transparent; color:var(--muted); font-size:12px; font-weight:700; cursor:pointer}
+.mini button:focus-visible{outline:2px solid var(--sign); outline-offset:2px}
+
+.banner{display:flex; align-items:center; gap:8px; background:var(--win-soft); border:1.5px solid var(--win);
+  border-radius:11px; padding:9px 11px; margin-bottom:10px; font-size:12.5px; font-weight:700; color:var(--accent-ink)}
+.banner button{margin-left:auto; border:none; background:transparent; color:var(--muted);
+  font-size:11.5px; font-weight:700; text-decoration:underline; cursor:pointer; padding:6px}
+
+/* ---------- done ---------- */
+.done{background:var(--card); border:1.5px solid var(--line); border-radius:16px; padding:22px 18px;
+  text-align:center; box-shadow:var(--shadow)}
+.done .flag{width:44px; height:44px; margin:0 auto 10px; border-radius:12px; display:grid; place-items:center;
+  background:var(--win-soft); color:var(--win)}
+.done h2{font-family:var(--display); font-size:23px; font-weight:400; margin:0 0 4px}
+.done p{margin:0 0 14px; font-size:13.5px; color:var(--muted); line-height:1.6}
+.done .nums{display:flex; gap:8px; margin:0 0 16px}
+.done .nums div{flex:1; background:var(--bg2); border-radius:10px; padding:10px 6px}
+.done .nums b{display:block; font-family:var(--mono); font-size:20px; line-height:1.2}
+.done .nums span{font-size:10.5px; color:var(--muted)}
+
+/* ---------- rules ---------- */
+.filters{display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 12px}
+.chip{border:1.5px solid var(--line); background:transparent; color:var(--ink2); border-radius:999px;
+  padding:7px 12px; font-size:12.5px; font-weight:700; cursor:pointer; min-height:34px}
+.chip.is-on{background:var(--ink); color:var(--bg); border-color:var(--ink)}
+.chip:focus-visible{outline:2px solid var(--sign); outline-offset:2px}
+.rule{background:var(--card); border:1.5px solid var(--line); border-radius:13px; margin-bottom:8px;
+  overflow:hidden; box-shadow:var(--shadow)}
+.rule-h{display:flex; align-items:center; gap:9px; width:100%; background:transparent; border:none;
+  padding:12px 12px; text-align:left; cursor:pointer; min-height:48px}
+.rule-h .rt{flex:none; font-size:10px; font-weight:800; color:var(--accent-ink); background:var(--win-soft);
+  border-radius:6px; padding:3px 6px; letter-spacing:-.02em; white-space:nowrap}
+.rule-h .rtx{flex:1 1 auto; min-width:0; font-size:14px; font-weight:800; line-height:1.35; letter-spacing:-.015em}
+.rule-h .pm{flex:none; width:22px; height:22px; border-radius:6px; border:1.5px solid var(--line2);
+  display:grid; place-items:center; font-family:var(--mono); font-size:13px; color:var(--muted);
+  transition:transform .2s, background .2s}
+.rule.open .pm{transform:rotate(45deg); background:var(--sign); color:#fff; border-color:var(--sign)}
+.rule-b{padding:0 13px 14px; border-top:1px dashed var(--line); margin:0 12px; padding-top:11px}
+.rule-b .one{font-size:13.5px; font-weight:800; color:var(--accent-ink); margin:0 0 8px; line-height:1.45}
+.rule-b ul{margin:0; padding-left:16px}
+.rule-b li{font-size:13px; line-height:1.62; color:var(--ink2); margin-bottom:4px}
+.rule-b li::marker{color:var(--line2)}
+.rule-b .law{font-family:var(--mono); font-size:10px; color:var(--muted); margin-top:9px;
+  padding-top:8px; border-top:1px dashed var(--line)}
+
+/* ---------- wrong note ---------- */
+.score{display:grid; grid-template-columns:132px 1fr; gap:14px; align-items:center;
+  background:var(--card); border:1.5px solid var(--line); border-radius:16px; padding:14px;
+  box-shadow:var(--shadow); margin-bottom:12px}
+.gauge{width:100%; height:auto; display:block}
+.g-track{fill:none; stroke:var(--line); stroke-width:11; stroke-linecap:round}
+.g-fill{fill:none; stroke:var(--win); stroke-width:11; stroke-linecap:round; transition:stroke-dasharray .5s}
+.g-num{font-family:var(--mono); font-size:30px; font-weight:700; fill:var(--ink); text-anchor:middle}
+.g-unit{font-family:var(--mono); font-size:8.5px; fill:var(--muted); text-anchor:middle; letter-spacing:.08em}
+.statlist{display:grid; gap:7px}
+.statlist div{display:flex; align-items:baseline; justify-content:space-between; gap:8px;
+  border-bottom:1px dashed var(--line); padding-bottom:6px}
+.statlist div:last-child{border-bottom:none; padding-bottom:0}
+.statlist span{font-size:12px; color:var(--muted)}
+.statlist b{font-family:var(--mono); font-size:16px}
+.statlist b.g{color:var(--win)} .statlist b.r{color:var(--lose)}
+
+.miss{display:flex; align-items:center; gap:10px; background:var(--card); border:1.5px solid var(--line);
+  border-radius:12px; padding:11px 12px; margin-bottom:7px; box-shadow:var(--shadow)}
+.miss .no{flex:none; width:26px; height:26px; border-radius:7px; background:var(--lose-soft);
+  color:var(--lose); font-family:var(--mono); font-size:11px; font-weight:700; display:grid; place-items:center;
+  border:1px solid var(--lose-soft)}
+.miss .tx{flex:1 1 auto; min-width:0}
+.miss .tx b{display:block; word-break:keep-all; font-size:13.5px; font-weight:700; line-height:1.4; letter-spacing:-.01em}
+.miss .tx span{font-size:10.5px; color:var(--muted)}
+.miss button{flex:none; border:1.5px solid var(--line2); background:transparent; color:var(--ink);
+  border-radius:9px; padding:0 12px; height:36px; font-size:12px; font-weight:800; cursor:pointer}
+.miss button:focus-visible{outline:2px solid var(--sign); outline-offset:2px}
+.empty{background:var(--card); border:1.5px dashed var(--line2); border-radius:16px; padding:26px 18px;
+  text-align:center}
+.empty .ic{width:46px; height:46px; margin:0 auto 10px; border-radius:50%; background:var(--win-soft);
+  color:var(--win); display:grid; place-items:center}
+.empty h3{margin:0 0 5px; font-size:15.5px; font-weight:800}
+.empty p{margin:0; font-size:12.5px; color:var(--muted); line-height:1.6}
+.bigbtn{display:flex; align-items:center; justify-content:center; gap:8px; width:100%; height:50px;
+  border:none; border-radius:12px; background:var(--sign); color:#fff; font-size:15px; font-weight:800;
+  cursor:pointer; margin:12px 0 0}
+.resetrow{display:flex; justify-content:center; margin-top:16px}
+.resetrow + .resetrow{margin-top:6px}
+.resetrow button{border:none; background:transparent; color:var(--muted); font-size:11.5px; font-weight:700;
+  text-decoration:underline; padding:8px}
+.note{font-size:11px; color:var(--muted); line-height:1.6; margin:14px 2px 0; text-align:center}
+
+/* ---------- svg bits ---------- */
+.car.is-win .halo{fill:none; stroke:var(--win); stroke-width:1.5; animation:halo 1.7s ease-out infinite}
+@keyframes halo{0%{opacity:.85; stroke-width:1.5; r:19} 70%{opacity:0; stroke-width:7; r:26} 100%{opacity:0}}
+.car.is-lose{opacity:.62}
+.route{fill:none; stroke:var(--lane); stroke-width:2.2; stroke-dasharray:5 6; opacity:.55;
+  stroke-linecap:round; animation:none}
+.route.is-win{stroke:var(--win); stroke-width:3.2; stroke-dasharray:7 7; opacity:1; animation:flow .9s linear infinite}
+.route.is-lose{stroke:var(--lose); stroke-width:2.6; stroke-dasharray:4 6; opacity:.85}
+.route.is-stop{stroke:var(--lose); stroke-width:2.6; stroke-dasharray:4 5; opacity:.9}
+@keyframes flow{to{stroke-dashoffset:-14}}
+.chip text{font-family:var(--mono); font-size:9px; font-weight:700; letter-spacing:.02em}
+.chip.win rect{fill:var(--win)} .chip.win text{fill:#fff}
+.chip.lose rect{fill:var(--lose)} .chip.lose text{fill:#fff}
+.chip.mute rect{fill:var(--asphalt); opacity:.85} .chip.mute text{fill:#fff}
+.blinkpulse{animation:pulse 1.15s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.10} 50%{opacity:.34}}
+.stage-label{font-family:var(--mono); font-size:9px; fill:var(--muted)}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation:none !important; transition:none !important}
+}
+
+/* ---------- wide ---------- */
+@media (min-width:600px){
+  .wrap{max-width:600px}
+  .sign h1{font-size:22px}
+}
+@media (min-width:820px){
+  html[data-wide] .topin, html[data-wide] .wrap{max-width:1020px}
+  html[data-wide] .sign h1{font-size:24px}
+  html[data-wide] .sign-arrow{display:block}
+  html[data-wide] .tab{height:44px; font-size:13.5px}
+  html[data-wide] .qcard{display:grid; grid-template-columns:1.02fr .98fr; align-items:stretch}
+  html[data-wide] .figure{border-bottom:none; border-right:1.5px solid var(--line);
+    display:flex; flex-direction:column; justify-content:center; padding:12px 12px 10px}
+  html[data-wide] .qbody{padding:18px 18px 18px}
+  html[data-wide] .qtext{font-size:18px}
+  html[data-wide] .rules-grid{columns:2; column-gap:8px}
+  html[data-wide] .rule{margin-bottom:8px; break-inside:avoid; -webkit-column-break-inside:avoid}
+  html[data-wide] .score{grid-template-columns:160px 1fr}
+  html[data-wide] .miss-list{display:grid; grid-template-columns:1fr 1fr; gap:7px}
+  html[data-wide] .miss{margin-bottom:0}
+}
+</style>
+<style id="rpLockStyle">
+  /* ============================================================
+     PASSWORD LOCK
+     The password itself is never written here: only its SHA-256 hex
+     digest, checked in pure JS so it works the same on https:// and
+     file:// (no crypto.subtle needed).
+     ============================================================ */
+  #lockScreen { display: none; }
+  html:not(.rp-unlocked) #lockScreen {
+    display: flex; position: fixed; inset: 0; z-index: 2147483000;
+    align-items: center; justify-content: center; overflow: auto;
+    padding: calc(24px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));
+    background: radial-gradient(900px 520px at 50% -12%, #2b2f38 0%, #171a20 55%, #0b0d11 100%);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", system-ui, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  html:not(.rp-unlocked) body > *:not(#lockScreen) { visibility: hidden !important; pointer-events: none !important; }
+  html:not(.rp-unlocked) { overflow: hidden !important; }
+  .rp-lock-card {
+    width: 100%; max-width: 392px; margin: auto; color: #1C1A17;
+    background: #fff; border-radius: 18px; box-shadow: 0 26px 70px rgba(0,0,0,.5);
+    padding: 28px 24px 22px; text-align: center;
+  }
+  .rp-lock-card.shake { animation: rpLockShake .36s ease-in-out; }
+  .rp-lock-icon {
+    width: 52px; height: 52px; margin: 0 auto 14px; border-radius: 16px;
+    background: linear-gradient(135deg, #f0bd76, #c8802a);
+    box-shadow: 0 10px 24px rgba(200,128,42,.30);
+    display: flex; align-items: center; justify-content: center; font-size: 24px;
+  }
+  .rp-lock-title { font-size: 17px; font-weight: 800; margin: 0; letter-spacing: -.3px; color: #1C1A17; }
+  .rp-lock-sub { font-size: 12.5px; color: #7A736A; margin: 5px 0 18px; line-height: 1.5; }
+  .rp-lock-field { position: relative; }
+  .rp-lock-field input {
+    width: 100%; font-family: inherit; font-size: 16px; font-weight: 700;
+    letter-spacing: .35em; text-align: center; color: #1C1A17;
+    background: #fff; border: 1px solid #D9D2C6; border-radius: 12px;
+    padding: 12px 52px; outline: none; -webkit-appearance: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .rp-lock-field input:focus { border-color: #C8802A; box-shadow: 0 0 0 3px rgba(200,128,42,.16); }
+  .rp-lock-field input.err { border-color: #D92D20; box-shadow: 0 0 0 3px rgba(217,45,32,.14); }
+  .rp-lock-field input::placeholder { letter-spacing: .3em; font-weight: 400; color: #B5ADA2; }
+  .rp-lock-eye {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    border: 0; background: transparent; cursor: pointer; font-family: inherit;
+    font-size: 11.5px; font-weight: 800; color: #7A736A;
+    padding: 7px 9px; border-radius: 8px; white-space: nowrap;
+  }
+  .rp-lock-eye:hover { background: #F4F0E9; color: #1C1A17; }
+  .rp-lock-error { margin: 10px 0 0; font-size: 12.5px; font-weight: 700; color: #D92D20; line-height: 1.5; }
+  .rp-lock-error[hidden] { display: none; }
+  .rp-lock-submit {
+    margin-top: 14px; width: 100%; border: 0; border-radius: 12px; cursor: pointer;
+    background: #1C1A17; color: #fff; font-family: inherit; font-size: 14px; font-weight: 800;
+    padding: 12px 14px;
+  }
+  .rp-lock-submit:hover { background: #000; }
+  .rp-lock-submit:disabled { opacity: .55; }
+  .rp-lock-foot { font-size: 11.5px; color: #9A938A; margin: 14px 0 0; line-height: 1.55; }
+  @keyframes rpLockShake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+</style>
+</head>
+<body>
+<div id="lockScreen" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+  <form class="rp-lock-card" id="lockForm" autocomplete="off" novalidate>
+    <div class="rp-lock-icon" aria-hidden="true">🔒</div>
+    <h1 class="rp-lock-title" id="lockTitle">한국 운전 룰 · 우선순위</h1>
+    <p class="rp-lock-sub">비밀번호를 입력해 주세요.</p>
+    <div class="rp-lock-field">
+      <input type="password" id="lockInput" inputmode="numeric" autocomplete="off"
+             autocapitalize="off" spellcheck="false" aria-label="비밀번호" placeholder="••••">
+      <button type="button" class="rp-lock-eye" id="lockEye" aria-label="비밀번호 보기">보기</button>
+    </div>
+    <p class="rp-lock-error" id="lockError" role="alert" hidden></p>
+    <button type="submit" class="rp-lock-submit" id="lockSubmit">잠금 해제</button>
+    <noscript><p class="rp-lock-error">자바스크립트가 꺼져 있어 잠금을 해제할 수 없습니다. 브라우저에서 자바스크립트를 허용한 뒤 새로고침해 주세요.</p></noscript>
+    <p class="rp-lock-foot">잠금은 이 탭에서만 유지됩니다. 탭을 닫으면 다시 잠깁니다.</p>
+  </form>
+</div>
+<script id="rpLockScript">
+(function () {
+  'use strict';
+
+  var PASSWORD_HASH = '9552e277ebcc7fa191292c6e900d94dfe6e837d8abf76a2da927d4530d2c8f69';
+  var STORE_KEY = 'rp.lock.v1';
+  var STORE_VAL = 'unlocked';
+
+  /* ---------- pure-JS SHA-256 (works on https:// and file://) ---------- */
+  var K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ];
+
+  function utf8Bytes(str) {
+    var out = [], i, c, d, cp;
+    for (i = 0; i < str.length; i++) {
+      c = str.charCodeAt(i);
+      if (c < 0x80) {
+        out.push(c);
+      } else if (c < 0x800) {
+        out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+      } else if (c >= 0xd800 && c <= 0xdbff && i + 1 < str.length &&
+                 (d = str.charCodeAt(i + 1)) >= 0xdc00 && d <= 0xdfff) {
+        cp = 0x10000 + ((c - 0xd800) << 10) + (d - 0xdc00);
+        out.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3f),
+                 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+        i++;
+      } else {
+        out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+      }
+    }
+    return out;
+  }
+
+  function sha256Hex(str) {
+    var bytes = utf8Bytes(String(str == null ? '' : str));
+    var len = bytes.length;
+    var total = (((len + 9) + 63) >> 6) << 6;
+    var msg = new Array(total);
+    var i;
+
+    for (i = 0; i < len; i++) msg[i] = bytes[i] & 0xff;
+    msg[len] = 0x80;
+    for (i = len + 1; i < total; i++) msg[i] = 0;
+
+    var hi = Math.floor(len / 536870912);
+    var lo = (len * 8) >>> 0;
+    msg[total - 8] = (hi >>> 24) & 0xff;
+    msg[total - 7] = (hi >>> 16) & 0xff;
+    msg[total - 6] = (hi >>> 8) & 0xff;
+    msg[total - 5] = hi & 0xff;
+    msg[total - 4] = (lo >>> 24) & 0xff;
+    msg[total - 3] = (lo >>> 16) & 0xff;
+    msg[total - 2] = (lo >>> 8) & 0xff;
+    msg[total - 1] = lo & 0xff;
+
+    var H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+             0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    var w = new Array(64);
+    var off, a, b, c, d, e, f, g, h, t1, t2, s0, s1, ch, maj, j, tmp;
+
+    for (off = 0; off < total; off += 64) {
+      for (j = 0; j < 16; j++) {
+        w[j] = ((msg[off + j * 4] << 24) | (msg[off + j * 4 + 1] << 16) |
+                (msg[off + j * 4 + 2] << 8) | msg[off + j * 4 + 3]) >>> 0;
+      }
+      for (j = 16; j < 64; j++) {
+        tmp = w[j - 15];
+        s0 = ((tmp >>> 7) | (tmp << 25)) ^ ((tmp >>> 18) | (tmp << 14)) ^ (tmp >>> 3);
+        tmp = w[j - 2];
+        s1 = ((tmp >>> 17) | (tmp << 15)) ^ ((tmp >>> 19) | (tmp << 13)) ^ (tmp >>> 10);
+        w[j] = (w[j - 16] + s0 + w[j - 7] + s1) >>> 0;
+      }
+      a = H[0]; b = H[1]; c = H[2]; d = H[3];
+      e = H[4]; f = H[5]; g = H[6]; h = H[7];
+      for (j = 0; j < 64; j++) {
+        s1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+        ch = (e & f) ^ (~e & g);
+        t1 = (h + s1 + ch + K[j] + w[j]) >>> 0;
+        s0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+        maj = (a & b) ^ (a & c) ^ (b & c);
+        t2 = (s0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0;
+        d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0;
+      H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+      H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0;
+      H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+    }
+    var hex = '';
+    for (i = 0; i < 8; i++) hex += ('00000000' + H[i].toString(16)).slice(-8);
+    return hex;
+  }
+
+  function sameHex(a, b) {
+    if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+    var diff = 0, i;
+    for (i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    return diff === 0;
+  }
+
+  function normalize(value) {
+    return String(value == null ? '' : value).replace(/^\s+|\s+$/g, '');
+  }
+
+  function verify(value) {
+    return sameHex(sha256Hex(normalize(value)), PASSWORD_HASH);
+  }
+
+  /* ---------- session unlock state ---------- */
+  var memoryUnlocked = false;
+
+  function isUnlocked() {
+    try { return window.sessionStorage.getItem(STORE_KEY) === STORE_VAL; }
+    catch (e) { return memoryUnlocked; }
+  }
+
+  function saveUnlocked(on) {
+    memoryUnlocked = !!on;
+    try {
+      if (on) window.sessionStorage.setItem(STORE_KEY, STORE_VAL);
+      else window.sessionStorage.removeItem(STORE_KEY);
+    } catch (e) { /* storage blocked: keep the state in memory for this page only */ }
+  }
+
+  /* ---------- screen ---------- */
+  var root = document.documentElement;
+  var form = document.getElementById('lockForm');
+  var input = document.getElementById('lockInput');
+  var errorEl = document.getElementById('lockError');
+  var eyeBtn = document.getElementById('lockEye');
+  var submitBtn = document.getElementById('lockSubmit');
+  var wrongCount = 0;
+  var cooling = false;
+
+  function focusInput() {
+    if (!input || isUnlocked()) return;
+    try { input.focus({ preventScroll: true }); }
+    catch (e) { try { input.focus(); } catch (e2) {} }
+    try { input.setSelectionRange(input.value.length, input.value.length); } catch (e3) {}
+  }
+
+  function clearError() {
+    if (errorEl) { errorEl.textContent = ''; errorEl.hidden = true; }
+    if (input) input.classList.remove('err');
+  }
+
+  function resetEye() {
+    if (!input) return;
+    input.type = 'password';
+    if (eyeBtn) {
+      eyeBtn.textContent = '보기';
+      eyeBtn.setAttribute('aria-label', '비밀번호 보기');
+    }
+  }
+
+  function applyState() {
+    var unlocked = isUnlocked();
+    if (unlocked) root.classList.add('rp-unlocked');
+    else root.classList.remove('rp-unlocked');
+
+    resetEye();
+    if (input) input.value = '';
+    clearError();
+
+    if (unlocked) wrongCount = 0;
+    else setTimeout(focusInput, 40);
+  }
+
+  function showError(msg) {
+    if (errorEl) { errorEl.textContent = msg; errorEl.hidden = false; }
+    if (input) { input.value = ''; input.classList.add('err'); }
+    if (form) {
+      form.classList.remove('shake');
+      void form.offsetWidth;
+      form.classList.add('shake');
+      setTimeout(function () { if (form) form.classList.remove('shake'); }, 420);
+    }
+    focusInput();
+  }
+
+  function unlockNow() {
+    saveUnlocked(true);
+    applyState();
+    window.scrollTo(0, 0);
+  }
+
+  function lockNow() {
+    saveUnlocked(false);
+    applyState();
+    window.scrollTo(0, 0);
+  }
+
+  if (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (cooling) return;
+
+      var value = input ? input.value : '';
+      if (!normalize(value)) {
+        showError('비밀번호를 입력해 주세요.');
+        return;
+      }
+      if (verify(value)) {
+        unlockNow();
+        return;
+      }
+
+      wrongCount += 1;
+      showError('비밀번호가 맞지 않습니다. 다시 확인해 주세요.');
+
+      if (wrongCount >= 3) {
+        cooling = true;
+        var wait = Math.min(3000, (wrongCount - 2) * 800);
+        if (submitBtn) submitBtn.disabled = true;
+        if (errorEl) {
+          errorEl.textContent = '비밀번호를 ' + wrongCount + '번 틀렸습니다. ' +
+            (wait / 1000).toFixed(1) + '초 후 다시 시도해 주세요.';
+          errorEl.hidden = false;
+        }
+        setTimeout(function () {
+          cooling = false;
+          if (submitBtn) submitBtn.disabled = false;
+          focusInput();
+        }, wait);
+      }
+    });
+  }
+
+  if (eyeBtn) {
+    eyeBtn.addEventListener('click', function () {
+      if (!input) return;
+      var reveal = input.type === 'password';
+      input.type = reveal ? 'text' : 'password';
+      eyeBtn.textContent = reveal ? '숨기기' : '보기';
+      eyeBtn.setAttribute('aria-label', reveal ? '비밀번호 숨기기' : '비밀번호 보기');
+      focusInput();
+    });
+  }
+
+  applyState();
+
+  /* hook so the lock can be checked from automation */
+  window.RP_LOCK = {
+    hash: sha256Hex,
+    verify: verify,
+    isUnlocked: isUnlocked,
+    unlock: function () { unlockNow(); },
+    lock: function () { lockNow(); }
+  };
+})();
+</script>
+
+<header class="top">
+  <div class="topin">
+    <div class="sign">
+      <div class="sign-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M12 21V9"/><path d="M3 9h18"/><path d="M12 9 7 4"/><path d="M12 9l5-5"/>
+        </svg>
+      </div>
+      <div style="min-width:0">
+        <h1>운전 룰 · 우선순위</h1>
+        <p>도로교통법 기준 · 15 시나리오</p>
+      </div>
+      <span class="sign-arrow" aria-hidden="true">
+        <svg viewBox="0 0 64 30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 15h44M38 5l12 10-12 10"/>
+        </svg>
+      </span>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="화면">
+      <button class="tab is-on" role="tab" data-tab="quiz" aria-selected="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h6M14 12h6M12 4v6M12 14v6"/><circle cx="12" cy="12" r="2.2"/></svg>
+        우선순위
+      </button>
+      <button class="tab" role="tab" data-tab="rules" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="7" width="14" height="12" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v10"/></svg>
+        핵심 룰
+      </button>
+      <button class="tab" role="tab" data-tab="wrong" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 4h12v17l-6-4-6 4z"/></svg>
+        오답노트
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <!-- QUIZ -->
+    <section id="tab-quiz" class="screen" role="tabpanel" aria-label="우선순위 퀴즈">
+      <div id="quizBody"></div>
+    </section>
+
+    <!-- RULES -->
+    <section id="tab-rules" class="screen" role="tabpanel" aria-label="핵심 룰 카드" hidden>
+      <div class="qhead" style="margin-bottom:10px">
+        <div class="big">핵심 룰 <b>15</b></div>
+        <div class="stat">까먹기 쉬운 규칙만<br>골라 담았습니다</div>
+      </div>
+      <div class="filters" id="filters"></div>
+      <div class="rules-grid" id="rulesGrid"></div>
+    </section>
+
+    <!-- WRONG NOTE -->
+    <section id="tab-wrong" class="screen" role="tabpanel" aria-label="오답노트" hidden>
+      <div id="wrongBody"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+/* =====================================================================
+   한국 운전 룰 · 우선순위 — 도로교통법 기준 복습 미니앱
+   값은 오직 사용자가 답을 고를 때만 저장합니다(로드 시 덮어쓰지 않음).
+   localStorage 키: kr_drive_q_1 ... kr_drive_q_15
+   ===================================================================== */
+
+/* ---------------- 도식(SVG) 그리기 ---------------- */
+const C = {
+  ground:'var(--ground)', road:'var(--road)', lane:'var(--lane)', center:'var(--center)',
+  edge:'var(--road-edge)', island:'var(--island)'
+};
+const rect = (x,y,w,h,fill,rx) => `<rect x="${x}" y="${y}" width="${w}" height="${h}"${rx?` rx="${rx}"`:''} fill="${fill}"/>`;
+
+function laneDashes(x1,x2,y,vertical){
+  let s='';
+  if(!vertical){ for(let x=x1;x<x2;x+=13) s+=rect(x,y,7,1.6,C.lane); }
+  else { for(let y1=x1;y1<x2;y1+=13) s+=rect(y,y1,1.6,7,C.lane); }
+  return `<g opacity=".5">${s}</g>`;
+}
+
+function crossBase(hv,vw){
+  hv = hv||64; vw = vw||64;
+  const top=120-hv/2, bot=120+hv/2, l=160-vw/2, r=160+vw/2;
+  let s = rect(0,0,320,240,C.ground);
+  s += rect(0,top,320,hv,C.road);
+  s += rect(l,0,vw,240,C.road);
+  s += `<g stroke="${C.edge}" stroke-width="1.2" opacity=".55">
+    <line x1="0" y1="${top}" x2="${l}" y2="${top}"/><line x1="${r}" y1="${top}" x2="320" y2="${top}"/>
+    <line x1="0" y1="${bot}" x2="${l}" y2="${bot}"/><line x1="${r}" y1="${bot}" x2="320" y2="${bot}"/>
+    <line x1="${l}" y1="0" x2="${l}" y2="${top}"/><line x1="${l}" y1="${bot}" x2="${l}" y2="240"/>
+    <line x1="${r}" y1="0" x2="${r}" y2="${top}"/><line x1="${r}" y1="${bot}" x2="${r}" y2="240"/>
+  </g>`;
+  s += `<g stroke="${C.center}" stroke-width="1.5" opacity=".95" stroke-linecap="butt">
+    <line x1="0" y1="118.6" x2="${l}" y2="118.6"/><line x1="0" y1="121.4" x2="${l}" y2="121.4"/>
+    <line x1="${r}" y1="118.6" x2="320" y2="118.6"/><line x1="${r}" y1="121.4" x2="320" y2="121.4"/>
+    <line x1="158.6" y1="0" x2="158.6" y2="${top}"/><line x1="161.4" y1="0" x2="161.4" y2="${top}"/>
+    <line x1="158.6" y1="${bot}" x2="158.6" y2="240"/><line x1="161.4" y1="${bot}" x2="161.4" y2="240"/>
+  </g>`;
+  s += `<g stroke="${C.lane}" stroke-width="3" opacity=".55">
+    <line x1="${l+3}" y1="${top-3}" x2="156" y2="${top-3}"/>
+    <line x1="164" y1="${bot+3}" x2="${r-3}" y2="${bot+3}"/>
+    <line x1="${l-3}" y1="124" x2="${l-3}" y2="${bot-3}"/>
+    <line x1="${r+3}" y1="${top+3}" x2="${r+3}" y2="116"/>
+  </g>`;
+  return s;
+}
+
+function zebraH(x,y0,y1){ let s=''; for(let y=y0;y<y1-3;y+=7) s+=rect(x,y,16,4,C.lane); return `<g opacity=".75">${s}</g>`; }
+function zebraV(y,x0,x1){ let s=''; for(let x=x0;x<x1-3;x+=7) s+=rect(x,y,4,16,C.lane); return `<g opacity=".75">${s}</g>`; }
+
+/* 한글은 글자 폭이 넓어 라틴 문자와 따로 계산합니다 */
+function textW(t, px){
+  let w = 0;
+  for(const ch of String(t)){
+    const c = ch.codePointAt(0);
+    if(c >= 0x1100 && c <= 0xD7A3) w += px * 1.02;
+    else if(ch === ' ') w += px * 0.32;
+    else w += px * 0.58;
+  }
+  return w;
+}
+
+function roundBase(){
+  const cx=160, cy=120, R=62, ir=33;
+  const dirArrow = `<g opacity=".6" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M172 57.5 L150 57.5"/><path d="M156 51.5 L149.5 57.5 L156 63.5"/></g>`;
+  let s = rect(0,0,320,240,C.ground);
+  s += rect(128,0,64,68,C.road) + rect(128,172,64,68,C.road);
+  s += rect(0,88,108,64,C.road) + rect(212,88,108,64,C.road);
+  s += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="${C.road}"/>`;
+  s += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${C.edge}" stroke-width="1.2" opacity=".5"/>`;
+  s += `<circle cx="${cx}" cy="${cy}" r="${ir}" fill="${C.island}" stroke="${C.lane}" stroke-width="2.2"/>`;
+  s += `<circle cx="${cx}" cy="${cy}" r="${ir-7}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1" stroke-dasharray="3 6"/>`;
+  s += dirArrow;
+  return s;
+}
+
+function mergeBase(){
+  let s = rect(0,0,320,240,C.ground);
+  // 진입 램프: 본선 2차로(y=142)로 서서히 합류, 끝은 본선에 가려짐
+  s += `<path d="M-34,278 L196,136" stroke="${C.road}" stroke-width="48" fill="none" stroke-linecap="butt"/>`;
+  s += `<g stroke="${C.edge}" stroke-width="1.3" opacity=".5">
+    <path d="M-16,258 L214,116"/><path d="M22,300 L232,158"/>
+  </g>`;
+  // 본선
+  s += rect(0,84,320,78,C.road);
+  s += `<g stroke="${C.edge}" stroke-width="1.2" opacity=".55">
+    <line x1="0" y1="84" x2="320" y2="84"/><line x1="0" y1="162" x2="320" y2="162"/>
+  </g>`;
+  s += `<line x1="0" y1="123" x2="320" y2="123" stroke="${C.lane}" stroke-width="2" stroke-dasharray="12 9" opacity=".7"/>`;
+  // 합류부 안내선
+  s += `<path d="M156,162 L186,142" stroke="${C.lane}" stroke-width="1.4" stroke-dasharray="4 5" opacity=".6"/>`;
+  return s;
+}
+
+function schoolBase(){
+  let s = rect(0,0,320,240,C.ground);
+  s += rect(108,0,16,240,'var(--walk)');
+  s += rect(196,0,16,240,'var(--walk)');
+  s += rect(124,0,72,240,C.road);
+  s += `<rect x="0" y="48" width="320" height="152" fill="${C.zone}" opacity=".18"/>`;
+  s += `<g stroke="${C.zone}" stroke-width="2" stroke-dasharray="9 7" opacity=".9">
+     <line x1="0" y1="48" x2="108" y2="48"/><line x1="212" y1="48" x2="320" y2="48"/>
+     <line x1="0" y1="200" x2="108" y2="200"/><line x1="212" y1="200" x2="320" y2="200"/>
+  </g>`;
+  s += `<g stroke="${C.edge}" stroke-width="1.4" opacity=".55"><line x1="124" y1="0" x2="124" y2="240"/><line x1="196" y1="0" x2="196" y2="240"/></g>`;
+  s += `<g stroke="${C.center}" stroke-width="1.5" opacity=".95">
+     <line x1="158.6" y1="0" x2="158.6" y2="240"/><line x1="161.4" y1="0" x2="161.4" y2="240"/>
+  </g>`;
+  s += zebraV(104,128,192);
+  s += `<line x1="126" y1="97" x2="158" y2="97" stroke="${C.lane}" stroke-width="4" opacity=".75"/>`;
+  s += `<g transform="translate(214 74)">
+    <rect x="-12" y="-12" width="24" height="24" rx="5" fill="#F4F6F2" stroke="#B6342A" stroke-width="2.6"/>
+    <text y="5" text-anchor="middle" font-family="var(--mono)" font-size="12" font-weight="700" fill="#1A1F22">30</text>
+  </g>`;
+  s += `<g transform="translate(64 218)">
+    <rect x="-30" y="-9" width="60" height="18" rx="4" fill="#F4F6F2" stroke="#B6342A" stroke-width="1.8"/>
+    <text y="3.6" text-anchor="middle" font-family="var(--body)" font-size="8.6" font-weight="700" fill="#1A1F22">어린이보호구역</text>
+  </g>`;
+  return s;
+}
+
+function uturnBase(){
+  let s = rect(0,0,320,240,C.ground);
+  s += rect(108,0,16,240,'var(--walk)');
+  s += rect(196,0,16,240,'var(--walk)');
+  s += rect(122,0,76,240,C.road);
+  s += `<g stroke="${C.edge}" stroke-width="1.4" opacity=".55"><line x1="122" y1="0" x2="122" y2="240"/><line x1="196" y1="0" x2="196" y2="240"/></g>`;
+  s += `<g stroke="${C.center}" stroke-width="1.5" opacity=".95">
+     <line x1="158.6" y1="0" x2="158.6" y2="112"/><line x1="161.4" y1="0" x2="161.4" y2="112"/>
+     <line x1="158.6" y1="196" x2="158.6" y2="240"/><line x1="161.4" y1="196" x2="161.4" y2="240"/>
+  </g>`;
+  s += `<rect x="152" y="0" width="16" height="112" rx="3" fill="${C.island}" stroke="${C.lane}" stroke-width="1.4"/>`;
+  s += `<rect x="152" y="196" width="16" height="44" rx="3" fill="${C.island}" stroke="${C.lane}" stroke-width="1.4"/>`;
+  s += `<g transform="translate(214 96)">
+    <rect x="-13" y="-13" width="26" height="26" rx="5" fill="#F4F6F2" stroke="#1B4F9C" stroke-width="2.4"/>
+    <path d="M-4,7 L-4,-2 A4.2,4.2 0 0 1 4,-2 L4,5" fill="none" stroke="#1B4F9C" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M1,3 L4,7.5 L7,3" fill="none" stroke="#1B4F9C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>`;
+  return s;
+}
+
+function carEl(c, revealed){
+  const win = revealed && c.win, lose = revealed && c.lose;
+  const bodyFill = c.tone==='B' ? 'var(--carB)' : c.tone==='E' ? '#F5F7F4' : 'var(--carA)';
+  const bd = c.tone==='B' ? 'var(--badgeB)' : c.tone==='E' ? 'var(--lose)' : 'var(--badgeA)';
+  let g = `<g class="car${win?' is-win':''}${lose?' is-lose':''}" transform="translate(${c.x} ${c.y})">`;
+  if(win) g += `<circle class="halo" r="20" cx="0" cy="0"/>`;
+  g += `<g transform="rotate(${c.r})">`;
+  g += `<rect x="-15" y="-8" width="32" height="19" rx="6" fill="rgba(0,0,0,.22)"/>`;
+  g += `<rect x="-16" y="-9" width="32" height="18" rx="6" fill="${bodyFill}" stroke="rgba(8,12,14,.5)" stroke-width="1"/>`;
+  if(c.tone==='E') g += `<rect x="-16" y="-2.6" width="32" height="5" fill="var(--lose)"/>`;
+  g += `<rect x="-11.5" y="-6" width="8" height="12" rx="2" fill="var(--glass)" opacity=".92"/>`;
+  g += `<rect x="1.5" y="-6" width="8.5" height="12" rx="2" fill="var(--glass)" opacity=".92"/>`;
+  g += `<rect x="12.5" y="-7.4" width="3" height="4" rx="1.2" fill="#FFE9A8"/>`;
+  g += `<rect x="12.5" y="3.4" width="3" height="4" rx="1.2" fill="#FFE9A8"/>`;
+  if(c.tone==='E'){
+    g += `<rect x="-4" y="-11.5" width="8" height="4" rx="2" fill="var(--lose)"/>`;
+    g += `<rect x="-10" y="-11.5" width="5" height="4" rx="2" fill="#4C86E8"/>`;
+  }
+  if(c.blink){
+    const yy = c.blink==='left' ? -11 : 11;
+    g += `<circle class="blinkpulse" cx="7" cy="${yy}" r="9" fill="var(--amber)" opacity=".24"/>`+
+         `<circle cx="7" cy="${yy}" r="3.4" fill="var(--amber)"/>`+
+         `<path d="M13,${yy-4.5} L18,${yy} L13,${yy+4.5}" fill="none" stroke="var(--amber)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  g += `</g>`;
+  const lab = c.label || '';
+  if(lab.length > 1){
+    const w = 6 + textW(lab, 9.5);
+    g += `<g transform="translate(0 -28)"><rect x="${-w/2}" y="-8.5" width="${w}" height="17" rx="8.5" fill="${bd}" stroke="rgba(8,12,14,.35)"/>`+
+         `<text y="4" text-anchor="middle" font-family="var(--body)" font-size="9.5" font-weight="800" fill="#fff">${lab}</text></g>`;
+  } else if(lab){
+    g += `<g transform="translate(0 -25)"><circle r="7.5" fill="${bd}" stroke="rgba(8,12,14,.35)"/>`+
+         `<text y="3.6" text-anchor="middle" font-family="var(--mono)" font-size="10" font-weight="700" fill="#1A1206">${lab}</text></g>`;
+  }
+  return g + `</g>`;
+}
+
+function pedEl(p, revealed){
+  return `<g class="ped" transform="translate(${p.x} ${p.y})">
+    <ellipse cx="0" cy="10.5" rx="7" ry="2.2" fill="rgba(0,0,0,.2)"/>
+    <circle cx="0" cy="-9" r="3.6" fill="var(--ped)"/>
+    <path d="M0 -5 L0 3 M0 3 L-4 10 M0 3 L4 10 M-4.2 -1.6 L4.2 -0.4"
+      stroke="var(--ped)" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+  </g>`;
+}
+
+function lightEl(l, revealed){
+  const st = l.state || 'green';
+  const redOn = st==='red' || st==='redRight';
+  const greenOn = st==='green' || st==='greenLeft';
+  const arrow = (st==='redRight' || st==='greenLeft');
+  const boxH = arrow ? 34 : 30;
+  const dot = (cy,on,col) => `<circle cx="0" cy="${cy}" r="3.5" fill="${on?col:'#3A4144'}"/>`
+    + (on?`<circle cx="0" cy="${cy}" r="7.5" fill="${col}" opacity=".22"/>`:'');
+  let s = `<g transform="translate(${l.x} ${l.y}) rotate(${l.rot||0})">
+    <rect x="-8" y="${-boxH/2}" width="16" height="${boxH}" rx="4.5" fill="#20262A" stroke="rgba(255,255,255,.42)" stroke-width="1"/>`;
+  if(st==='redRight'){
+    s += `<circle cx="0" cy="-10" r="3.5" fill="#3A4144"/><circle cx="0" cy="-2" r="3.5" fill="#3A4144"/>`;
+    s += `<circle cx="0" cy="8.5" r="7.5" fill="#F0554A" opacity=".18"/>`;
+    s += `<path d="M-5,8.5 L1.6,8.5 M-1.4,4.7 L2.6,8.5 L-1.4,12.3" stroke="#F0554A" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  } else if(st==='greenLeft'){
+    s += `<circle cx="0" cy="-10" r="3.5" fill="#3A4144"/><circle cx="0" cy="-2" r="3.5" fill="#3A4144"/>`;
+    s += `<circle cx="0" cy="8.5" r="7.5" fill="#39D07F" opacity=".2"/>`;
+    s += `<path d="M5,8.5 L-1.6,8.5 M1.4,4.7 L-2.6,8.5 L1.4,12.3" stroke="#39D07F" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  } else {
+    s += dot(-9.5, redOn, '#F0554A') + dot(0, false, '#F2C14E') + dot(9.5, greenOn, '#39D07F');
+  }
+  s += `</g>`;
+  if(l.pole) s += `<line x1="${l.x}" y1="${l.y+boxH/2}" x2="${l.x}" y2="${l.y+boxH/2+18}" stroke="rgba(255,255,255,.32)" stroke-width="2.2"/>`;
+  return s;
+}
+
+function chipEl(c){
+  const w = 13 + textW(c.text, 9);
+  return `<g class="chip ${c.tone||'win'}" transform="translate(${c.x} ${c.y})">
+    <rect x="${-w/2}" y="-8.5" width="${w}" height="17" rx="8.5" stroke="rgba(0,0,0,.25)" stroke-width=".8"/>
+    <text y="3.4" text-anchor="middle">${c.text}</text>
+  </g>`;
+}
+
+function signEl(s){
+  if(s.kind==='noLeft'){
+    return `<g transform="translate(${s.x} ${s.y})">
+      <rect x="-20" y="-13" width="40" height="26" rx="4" fill="#1B4F9C" stroke="#fff" stroke-width="1.5"/>
+      <text y="4" text-anchor="middle" font-family="var(--display)" font-size="11" fill="#fff">${s.text}</text>
+    </g>`;
+  }
+  return `<g transform="translate(${s.x} ${s.y})">
+    <rect x="-21" y="-12" width="42" height="24" rx="4" fill="#1B4F9C" stroke="#fff" stroke-width="1.5"/>
+    <text y="4" text-anchor="middle" font-family="var(--display)" font-size="11" fill="#fff">${s.text}</text>
+  </g>`;
+}
+
+function buildScene(sc){
+  let body = '';
+  if(sc.base==='cross') body = crossBase(sc.hv, sc.vw);
+  else if(sc.base==='round') body = roundBase();
+  else if(sc.base==='merge') body = mergeBase();
+  else if(sc.base==='school') body = schoolBase();
+  else if(sc.base==='uturn') body = uturnBase();
+  else body = crossBase();
+
+  if(sc.crosswalks) sc.crosswalks.forEach(function(w){
+    if(w==='W') body += zebraH(62,92,150);
+    if(w==='E') body += zebraH(242,92,150);
+    if(w==='N') body += zebraV(56,132,190);
+    if(w==='S') body += zebraV(168,132,190);
+  });
+  if(sc.extra) body += sc.extra;
+  if(sc.sign) body += signEl(sc.sign);
+  if(sc.light) body += lightEl(sc.light);
+  return body;
+}
+
+/* Safari에서는 fill="var(--x)" 같은 표현 속성의 변수를 무시하므로 style로 옮깁니다 */
+function cssifyVars(svg){
+  return svg.replace(/<[^>]+>/g, function(tag){
+    const decls = [];
+    let out = tag.replace(/\s(fill|stroke)="(var\(--[^)]+\))"/g, function(m, prop, val){
+      decls.push(prop + ':' + val);
+      return '';
+    });
+    if(!decls.length) return tag;
+    const sm = out.match(/\sstyle="([^"]*)"/);
+    if(sm) out = out.replace(sm[0], ' style="' + sm[1] + ';' + decls.join(';') + '"');
+    else out = out.replace(/\/?>$/, function(end){ return ' style="' + decls.join(';') + '"' + end; });
+    return out;
+  });
+}
+
+function renderScene(sc, revealed){
+  const uid = 'sc' + (renderScene._n = (renderScene._n || 0) + 1);
+  const base = buildScene(sc);
+  const defs = `<defs>
+    <marker id="${uid}r" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="var(--lane)"/></marker>
+    <marker id="${uid}w" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4.6" markerHeight="4.6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="var(--win)"/></marker>
+    <marker id="${uid}l" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4.6" markerHeight="4.6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="var(--lose)"/></marker>
+  </defs>`;
+  let mid = '';
+  (sc.routes||[]).forEach(function(r){
+    const tone = revealed && r.tone ? r.tone : '';
+    const mk = tone === 'win' ? uid+'w' : (tone ? uid+'l' : uid+'r');
+    mid += `<path class="route${tone ? ' is-'+tone : ''}" d="${r.d}" marker-end="url(#${mk})"/>`;
+  });
+  let pedRoute = '';
+  if(sc.pedRoute) pedRoute = `<path class="route${revealed?' is-win':''}" d="${sc.pedRoute}" marker-end="url(#${revealed?uid+'w':uid+'r'})"/>`;
+  let peds = (sc.peds||[]).map(function(p){ return pedEl(p, revealed); }).join('');
+  let cars = (sc.cars||[]).map(function(c){ return carEl(c, revealed); }).join('');
+  let chips = '';
+  (sc.labels||[]).forEach(function(l){ chips += chipEl({x:l.x,y:l.y,text:l.text,tone:l.tone||'mute'}); });
+  if(revealed && sc.chips) chips += sc.chips.map(chipEl).join('');
+  let tags = '';
+  const svg = `<svg class="scene" viewBox="0 0 320 240" role="img" aria-label="${sc.alt||'교차로 도식'}">
+    ${defs}${base}${pedRoute}${mid}${tags}${peds}${cars}${chips}
+  </svg>`;
+  return cssifyVars(svg);
+}
+
+/* ---------------- 문제 데이터 ---------------- */
+const QUESTS = [
+  {
+    id:1, cat:'신호 없는 교차로', law:'도로교통법 제26조③',
+    q:'신호등도 일시정지 표지도 없는 같은 폭 사거리. A와 B가 거의 동시에 교차로로 들어가려 합니다. 누가 먼저 갈까요?',
+    opts:['A — 아래에서 위로 직진','B — 왼쪽에서 오른쪽으로 직진','동시에 들어가도 괜찮다','속도가 더 빠른 차'],
+    a:0,
+    key:'A가 먼저 — <em>오른쪽 도로</em>에서 오는 차가 우선',
+    why:'교통정리가 없는 교차로에 동시에 들어가려면 우측 도로의 차에 진로를 양보해야 합니다. B의 오른쪽에서 A가 다가오므로 B가 A를 먼저 보냅니다. 같은 폭 도로라면 이 "우측 우선"이 기본입니다.',
+    pen:'양보 위반: 승용차 범칙금 4만원',
+    scene:{base:'cross',
+      cars:[{x:176,y:210,r:-90,label:'A',tone:'A',win:true},{x:46,y:136,r:0,label:'B',tone:'B',lose:true}],
+      routes:[{d:'M176,196 L176,44',tone:'win'},{d:'M62,136 L292,136',tone:'lose'}],
+      chips:[{x:212,y:66,text:'A 먼저',tone:'win'},{x:246,y:112,text:'B 양보',tone:'lose'}],
+      alt:'같은 폭 사거리, 아래에서 올라오는 A와 왼쪽에서 오는 B'}
+  },
+  {
+    id:2, cat:'신호 없는 교차로', law:'도로교통법 제26조②',
+    q:'신호 없는 사거리. A는 좁은 골목에서, B는 폭이 넓은 도로에서 나옵니다. 동시에 진입할 때 먼저 가는 차는?',
+    opts:['A — 먼저 진입하면 우선','B — 넓은 도로에서 오는 차','우측 차인 A','양쪽 모두 서행하면 무관'],
+    a:1,
+    key:'B가 먼저 — <em>대로</em>에서 진입하는 차가 우선',
+    why:'내가 통행하는 도로보다 교차하는 도로가 넓으면 서행하고, 넓은 도로에서 들어오는 차에 양보합니다. 폭이 다른 교차로에서는 이 규칙이 우측 우선보다 먼저 적용됩니다. 대법원도 소로 차가 조금 먼저 들어갔더라도 교차로를 거의 통과하지 못했다면 대로 차에 양보해야 한다고 봤습니다.',
+    pen:'양보 위반: 승용차 범칙금 4만원',
+    scene:{base:'cross', hv:80, vw:44,
+      cars:[{x:149,y:52,r:90,label:'A',tone:'A',lose:true},{x:48,y:140,r:0,label:'B',tone:'B',win:true}],
+      routes:[{d:'M149,66 L149,214',tone:'lose'},{d:'M62,140 L288,140',tone:'win'}],
+      chips:[{x:110,y:96,text:'A 양보',tone:'lose'},{x:252,y:112,text:'B 먼저',tone:'win'}],
+      labels:[{x:30,y:100,text:'대로'},{x:160,y:230,text:'소로'}],
+      alt:'넓은 가로 도로 B와 좁은 세로 골목 A'}
+  },
+  {
+    id:3, cat:'신호 없는 교차로', law:'도로교통법 제26조④',
+    q:'신호 없는 사거리에서 A는 좌회전, B는 맞은편에서 직진합니다. 누가 먼저 갈까요?',
+    opts:['A — 좌회전 신호를 켰으므로','B — 직진하는 차 우선','A — 교차로 중심에 먼저 도착','두 차가 동시에 통행'],
+    a:1,
+    key:'B가 먼저 — <em>직진·우회전</em> 차에 양보',
+    why:'교통정리가 없는 교차로에서 좌회전하려는 차는 직진하거나 우회전하려는 다른 차에 진로를 양보합니다. 좌회전 신호를 켠 것만으로는 우선권이 생기지 않습니다.',
+    pen:'양보 위반: 승용차 범칙금 4만원',
+    scene:{base:'cross',
+      cars:[{x:176,y:210,r:-90,label:'A',tone:'A',lose:true},{x:144,y:46,r:90,label:'B',tone:'B',win:true}],
+      routes:[{d:'M176,196 L176,132 Q176,104 150,104 L44,104',tone:'lose'},{d:'M144,60 L144,212',tone:'win'}],
+      chips:[{x:214,y:152,text:'A 양보',tone:'lose'},{x:104,y:188,text:'B 먼저',tone:'win'}],
+      alt:'아래에서 올라와 좌회전하는 A와 위에서 내려오는 B'}
+  },
+  {
+    id:4, cat:'회전교차로', law:'도로교통법 제25조의2②',
+    q:'회전교차로에 들어가려는 A. 이미 회전하고 있는 B가 왼쪽에서 다가옵니다. 누가 먼저 갈까요?',
+    opts:['A — 진입로가 더 가까우므로','B — 이미 회전 중인 차 우선','A — 진입 차량이 우측이므로','둘 다 멈춰서 눈치를 본다'],
+    a:1,
+    key:'B가 먼저 — <em>회전 중인 차</em>가 우선',
+    why:'회전교차로에 진입하려면 서행하거나 일시정지하고, 이미 진행하고 있는 차에 진로를 양보합니다. 회전하는 차는 멈추지 말고 서행합니다. 진입할 때는 좌측, 나올 때는 우측 방향지시등을 켭니다.',
+    pen:'양보 위반: 승용차 범칙금 4만원',
+    scene:{base:'round',
+      cars:[{x:170,y:214,r:-90,label:'A',tone:'A',lose:true},{x:123,y:151,r:50,label:'B',tone:'B',win:true}],
+      routes:[{d:'M170,200 L170,180 C170,170 178,166 194,160',tone:'lose'},{d:'M123,151 A48,48 0 0 0 160,168',tone:'win'}],
+      chips:[{x:216,y:206,text:'A 양보',tone:'lose'},{x:116,y:112,text:'B 먼저',tone:'win'}],
+      alt:'회전교차로에 진입하려는 A와 회전 중인 B'}
+  },
+  {
+    id:5, cat:'회전교차로', law:'국토교통부·경찰청 회전교차로 안내',
+    q:'회전교차로에서 세 번째 출구(왼쪽 방향)로 나가려 합니다. 어느 차로로 진입할까요?',
+    opts:['바깥쪽 2차로','안쪽 1차로','아무 차로나 상관없다','바깥 2차로로 진입한 뒤 안에서 바꾼다'],
+    a:1,
+    key:'안쪽 <em>1차로</em>로 진입',
+    why:'안쪽 차로는 좌회전·유턴, 바깥쪽 차로는 직진·우회전 차량이 이용합니다. 세 번째 출구로 나가려면 안쪽 1차로로 들어가고, 진출할 때는 진입한 차로대로 나갑니다. 안쪽에서 돌다가 바깥 차로 차량의 진출을 막지 않도록 주의합니다.',
+    pen:'차로는 진입 전에 미리 선택 · 진입한 차로대로 진출',
+    scene:{base:'round',
+      cars:[{x:144,y:212,r:-90,label:'A',tone:'A'}],
+      routes:[{d:'M144,198 L144,184 C144,172 152,168 160,168 A48,48 0 1 0 112,120 C104,120 98,110 90,104 L28,104',tone:'win'}],
+      chips:[{x:252,y:212,text:'안쪽 1차로',tone:'win'}],
+      labels:[{x:96,y:190,text:'1차로'},{x:226,y:190,text:'2차로'}],
+      alt:'회전교차로 남쪽 진입로의 1차로와 2차로'}
+  },
+  {
+    id:6, cat:'회전교차로', law:'도로교통법 시행령 별표 2',
+    q:'회전교차로에 진입할 때 방향지시등은 어떻게 켤까요?',
+    opts:['진입·진출 모두 우측','진입할 때 좌측, 진출할 때 우측','회전교차로에서는 켜지 않아도 된다','진입할 때 우측, 진출할 때 좌측'],
+    a:1,
+    key:'진입 <em>좌측</em> · 진출 <em>우측</em>',
+    why:'시행령 별표 2는 회전교차로에 진입할 때는 좌측, 진출할 때는 우측 방향지시등을 켜도록 정합니다. 실태조사에서 진출입 신호를 모두 지킨 운전자는 2%에 못 미칠 만큼 가장 많이 잊는 규칙입니다.',
+    pen:'방향지시등 미점등: 승용차 범칙금 3만원 · 벌점 없음',
+    scene:{base:'round',
+      cars:[{x:168,y:208,r:-90,label:'A',tone:'A',blink:'left'}],
+      chips:[{x:250,y:188,text:'진입 = 좌측',tone:'win'},{x:250,y:96,text:'진출 = 우측',tone:'win'}],
+      alt:'회전교차로로 진입하며 좌측 방향지시등을 켠 차'}
+  },
+  {
+    id:7, cat:'비보호 좌회전', law:'시행규칙 별표 2·별표 6',
+    q:'비보호좌회전 표지가 있는 교차로, 내 신호는 녹색입니다. 맞은편에서 B가 직진해 옵니다. 언제 좌회전할 수 있을까요?',
+    opts:['녹색이므로 바로 좌회전','B가 지나간 뒤 좌회전','B와 동시에 진입','B가 속도를 줄이면 바로'],
+    a:1,
+    key:'B를 먼저 보낸 뒤 좌회전',
+    why:'비보호좌회전은 녹색 신호에서 맞은편 차량에 방해가 되지 않을 때만 할 수 있습니다. 표지의 뜻 자체가 "반대방면에서 오는 차량에 방해가 되지 않도록"입니다. 맞은편 직진·우회전 차와 들어갈 길의 보행자를 모두 보낸 뒤에 도세요.',
+    pen:'표지 없는 곳·적색 신호의 좌회전: 6만원·벌점 15점',
+    scene:{base:'cross', light:{x:204,y:74,state:'green'}, sign:{x:108,y:190,text:'비보호'},
+      cars:[{x:176,y:210,r:-90,label:'A',tone:'A',lose:true},{x:144,y:46,r:90,label:'B',tone:'B',win:true}],
+      routes:[{d:'M176,196 L176,132 Q176,104 150,104 L44,104',tone:'lose'},{d:'M144,60 L144,212',tone:'win'}],
+      chips:[{x:214,y:170,text:'A 양보',tone:'lose'},{x:104,y:150,text:'B 먼저',tone:'win'}],
+      alt:'비보호좌회전 표지가 있는 교차로, 녹색 신호'}
+  },
+  {
+    id:8, cat:'비보호 좌회전', law:'시행규칙 별표 2',
+    q:'같은 비보호좌회전 교차로, 맞은편에 차는 없지만 내 신호가 적색입니다. 어떻게 해야 할까요?',
+    opts:['맞은편이 비었으니 좌회전','녹색 신호가 될 때까지 정지선에서 대기','서행으로 조심해서 좌회전','비보호 표지가 있으면 신호와 무관'],
+    a:1,
+    key:'녹색이 될 때까지 <em>대기</em>',
+    why:'비보호 표지는 "진행 신호(녹색)일 때"의 예외일 뿐입니다. 적색·황색에 좌회전하면 신호위반으로 승용차 범칙금 6만원·벌점 15점입니다. 맞은편이 텅 비어 있어도 마찬가지입니다.',
+    pen:'신호위반: 승용차 6만원·벌점 15점',
+    scene:{base:'cross', light:{x:204,y:74,state:'red'}, sign:{x:108,y:190,text:'비보호'},
+      cars:[{x:176,y:210,r:-90,label:'A',tone:'A'}],
+      routes:[{d:'M176,196 L176,132 Q176,104 150,104 L44,104',tone:'stop'}],
+      chips:[{x:150,y:166,text:'정지 · 대기',tone:'lose'}],
+      alt:'적색 신호에서 비보호좌회전을 기다리는 차'}
+  },
+  {
+    id:9, cat:'우회전', law:'도로교통법 제25조①, 시행규칙 별표 2',
+    q:'우회전 신호등이 없는 교차로. 내 차량 신호는 적색이고 횡단보도에는 보행자가 없습니다. 우회전하려면?',
+    opts:['보행자가 없으니 서행으로 바로 우회전','정지선에서 일시정지한 뒤 우회전','적색에는 우회전 금지, 대기','비상점멸등을 켜고 우회전'],
+    a:1,
+    key:'보행자가 없어도 <em>일시정지</em> 후 우회전',
+    why:'2023년 1월 22일 시행규칙부터 차량 신호가 적색일 때는 보행자가 없어도 일시정지한 뒤 우회전해야 합니다. 그대로 돌면 승용차 범칙금 6만원·벌점 10점입니다. 우회전 신호등이 따로 있는 곳은 그 신호(녹색 화살표)에 따라서만 우회전합니다.',
+    pen:'일시정지 위반: 승용차 6만원·벌점 10점',
+    scene:{base:'cross', crosswalks:['W'], light:{x:118,y:84,state:'red',pole:true},
+      cars:[{x:144,y:44,r:90,label:'A',tone:'A'}],
+      routes:[{d:'M144,58 L144,86 Q144,104 122,104 L40,104',tone:'win'}],
+      chips:[{x:78,y:66,text:'일시정지',tone:'win'},{x:52,y:132,text:'보행자 없음',tone:'mute'}],
+      alt:'적색 신호에서 우회전하려는 차와 횡단보도'}
+  },
+  {
+    id:10, cat:'우회전', law:'도로교통법 제27조①',
+    q:'우회전하려는데 횡단보도 앞에 보행자가 서서 건너려고 합니다. 차량 신호는 녹색입니다.',
+    opts:['보행 신호가 아직 빨간불이므로 우회전','보행자가 다 건넌 뒤 우회전','보행자 앞에서 서행하면 통과 가능','경음기를 울려 비키게 한 뒤 우회전'],
+    a:1,
+    key:'보행자가 <em>건너려는 때</em>도 정지',
+    why:'보행자가 "통행하려고 하는 때"도 일시정지 대상입니다. 보행 신호가 빨간불이어도 이미 건너기 시작한 사람이 있으면 멈춰야 합니다. 보행자 횡단을 방해하면 승용차 6만원·벌점 10점입니다.',
+    pen:'보행자 횡단 방해: 승용차 6만원·벌점 10점',
+    scene:{base:'cross', crosswalks:['W'], light:{x:118,y:84,state:'green',pole:true},
+      cars:[{x:144,y:44,r:90,label:'A',tone:'A'}],
+      peds:[{x:70,y:152}],
+      pedRoute:'M70,146 L70,90',
+      routes:[{d:'M144,58 L144,86 Q144,104 122,104 L40,104',tone:'stop'}],
+      chips:[{x:66,y:178,text:'건너려는 중',tone:'win'},{x:110,y:52,text:'A 정지',tone:'lose'}],
+      alt:'횡단보도 앞에 서 있는 보행자와 우회전하려는 차'}
+  },
+  {
+    id:11, cat:'우회전', law:'시행규칙 별표 2 (우회전 신호등)',
+    q:'우회전 신호등이 설치된 교차로. 우회전 화살표 신호가 적색입니다. 보행자는 없습니다.',
+    opts:['보행자가 없으니 우회전 가능','일시정지 후 우회전','녹색 화살표가 켜질 때까지 대기','우측 가장자리로 서행하며 우회전'],
+    a:2,
+    key:'녹색 <em>우회전 화살표</em>까지 대기',
+    why:'우회전 신호등이 있는 곳은 그 신호가 우선입니다. 녹색 우회전 화살표에만 우회전할 수 있고, 적색이면 보행자가 없어도 정지선에서 기다립니다. 이 신호를 어기면 신호위반(6만원·벌점 15점)이고, 우회전 일시정지 위반은 6만원·벌점 10점입니다.',
+    pen:'신호위반: 승용차 6만원·벌점 15점',
+    scene:{base:'cross', crosswalks:['W'], light:{x:118,y:84,state:'redRight',pole:true},
+      cars:[{x:144,y:44,r:90,label:'A',tone:'A'}],
+      routes:[{d:'M144,58 L144,86 Q144,104 122,104 L40,104',tone:'stop'}],
+      chips:[{x:80,y:44,text:'우회전 화살표 적색',tone:'lose'}],
+      alt:'우회전 화살표가 적색인 우회전 신호등'}
+  },
+  {
+    id:12, cat:'긴급차량', law:'도로교통법 제29조④',
+    q:'교차로에 들어가려는 순간, 뒤에서 사이렌과 경광등을 켠 구급차가 접근합니다.',
+    opts:['교차로를 피해 도로 우측 가장자리에 일시정지','속도를 높여 먼저 교차로를 통과','교차로 안에서 비상등을 켜고 정지','그대로 진행하되 서행'],
+    a:0,
+    key:'교차로를 피해 <em>우측 가장자리</em>에 정지',
+    why:'교차로나 그 부근에서 긴급자동차가 접근하면 교차로를 피해 일시정지해야 합니다. 긴급차량의 진로를 방해하면 승용차 범칙금 6만원입니다. 편도 3차로 이상에서는 1·3차로로 비켜 2차로를 내주고, 교차로에 이미 들어갔다면 통과한 뒤 우측으로 붙습니다.',
+    pen:'진로 양보 위반: 승용차 6만원',
+    scene:{base:'cross',
+      cars:[{x:84,y:136,r:0,label:'A',tone:'A',lose:true},{x:40,y:136,r:0,label:'구급',tone:'E',win:true}],
+      routes:[{d:'M56,136 L292,136',tone:'win'},{d:'M98,136 L110,136 Q120,137 121,150',tone:'lose'}],
+      chips:[{x:230,y:112,text:'긴급차 우선',tone:'win'},{x:156,y:182,text:'A 우측 피양',tone:'lose'}],
+      alt:'뒤에서 구급차가 접근하는 가운데 교차로에 진입하려는 차 A'}
+  },
+  {
+    id:13, cat:'합류·고속도로', law:'도로교통법 제65조①',
+    q:'고속도로 가속차로를 달려 본선에 합류하려는데 본선 2차로에 차가 이어집니다. 맞는 방법은?',
+    opts:['깜빡이를 켰으니 본선 차가 양보해야 한다','가속차로 끝에서 정지한 뒤 틈이 생기면 진입','본선 흐름에 속도를 맞추고 안전한 간격으로 합류','갓길로 붙어 합류 지점까지 이동'],
+    a:2,
+    key:'<em>본선 흐름에 속도</em>를 맞춰 합류',
+    why:'고속도로에 들어가려는 차는 이미 통행 중인 차의 통행을 방해해서는 안 됩니다. 가속차로에서 본선 속도에 맞춰 안전한 간격을 찾아 들어가고, 가속차로 끝에서 멈추면 추돌 위험이 커집니다. 차가 밀릴 때 한 대씩 번갈아 드는 지퍼 합류는 권장 운전 방식이지, 본선 차에 양보 의무를 지우는 규정은 아닙니다.',
+    pen:'본선 차의 통행을 방해해서는 안 됩니다',
+    scene:{base:'merge',
+      cars:[{x:56,y:216,r:-31,label:'A',tone:'A',lose:true},{x:112,y:142,r:0,label:'B',tone:'B',win:true}],
+      routes:[{d:'M72,208 L150,161 Q172,150 194,145',tone:'lose'},{d:'M126,142 L292,142',tone:'win'}],
+      chips:[{x:250,y:112,text:'B 본선 우선',tone:'win'},{x:170,y:186,text:'A 본선에 양보',tone:'lose'}],
+      alt:'가속차로의 A가 본선 2차로의 B 사이로 합류하려는 상황'}
+  },
+  {
+    id:14, cat:'어린이보호구역', law:'도로교통법 제27조⑦',
+    q:'어린이보호구역, 신호기가 없는 횡단보도 앞. 지금 보행자는 보이지 않습니다.',
+    opts:['보행자가 없으니 서행으로 통과','횡단보도 앞에서 일시정지한 뒤 통과','30km/h 이하로만 지키면 통과','경음기를 울려 알린 뒤 통과'],
+    a:1,
+    key:'보행자가 없어도 <em>무조건 일시정지</em>',
+    why:'어린이보호구역 안 신호기 없는 횡단보도에서는 보행자 유무와 관계없이 일시정지해야 합니다. 제한속도는 30km/h이고, 보호구역 안 신호·속도 위반은 범칙금과 벌점이 2배로 가중됩니다(08~20시).',
+    pen:'신호·속도 위반: 12만원·벌점 30점(2배)',
+    scene:{base:'school',
+      cars:[{x:140,y:48,r:90,label:'A',tone:'A'}],
+      routes:[{d:'M140,62 L140,214',tone:'stop'}],
+      chips:[{x:84,y:150,text:'무조건 정지',tone:'win'}],
+      alt:'어린이보호구역의 신호기 없는 횡단보도'}
+  },
+  {
+    id:15, cat:'유턴', law:'시행규칙 별표 6, 제18조①',
+    q:'유턴표지 아래 보조표지에 "좌회전시"라고 적혀 있습니다. 언제 유턴할 수 있을까요?',
+    opts:['녹색 직진 신호가 켜지면','좌회전 화살표가 켜질 때','보행 신호가 녹색일 때','신호와 상관없이 맞은편만 비면'],
+    a:1,
+    key:'<em>좌회전 화살표</em>가 켜질 때',
+    why:'유턴표지의 보조표지는 "어떤 신호에 돌 수 있는지"를 정합니다. "좌회전시"면 좌회전 화살표에만 유턴할 수 있고, 녹색 직진 신호에 돌면 신호위반입니다. "보행신호시"면 보행 신호에, 보조표지가 없으면 특정 신호를 기다리지 않되 보행자와 다른 차를 방해하지 않을 때만 유턴합니다.',
+    pen:'지시 위반: 승용차 6만원·벌점 15점',
+    scene:{base:'uturn', light:{x:212,y:150,state:'greenLeft',pole:true},
+      cars:[{x:180,y:214,r:-90,label:'A',tone:'A'}],
+      routes:[{d:'M180,200 L180,190 A20,20 0 0 0 140,190 L140,238',tone:'win'}],
+      chips:[{x:96,y:128,text:'좌회전 화살표에만',tone:'win'}],
+      alt:'유턴표지가 있는 도로에서 유턴하려는 차'}
+  }
+];
+
+/* 오답노트에 한 줄로 보여 줄 짧은 제목 */
+const SHORT = {
+  1:'같은 폭 사거리, 동시 진입', 2:'대로와 소로, 동시 진입', 3:'신호 없는 교차로 좌회전',
+  4:'회전교차로 진입 양보', 5:'회전교차로 진출 차로', 6:'회전교차로 방향지시등',
+  7:'비보호 좌회전, 반대 직진', 8:'비보호 좌회전, 적색 신호', 9:'우회전, 차량 신호 적색',
+  10:'우회전, 건너려는 보행자', 11:'우회전 신호등 적색', 12:'교차로의 긴급차량',
+  13:'고속도로 본선 합류', 14:'어린이보호구역 횡단보도', 15:'유턴 보조표지 "좌회전시"'
+};
+
+/* ---------------- 핵심 룰 카드 ---------------- */
+const RULES = [
+  {cat:'우회전', title:'적색이면 보행자가 없어도 일시정지', one:'차량 신호 적색 → 정지 후 우회전',
+   pts:['우회전 신호등이 있으면 그 신호가 우선 — 녹색 화살표에만 우회전',
+        '없는 곳에서 차량 신호가 적색이면 횡단보도 앞에서 일시정지 후 서행 우회전',
+        '녹색일 때도 보행자가 건너거나 건너려 하면 정지',
+        '위반: 승용차 6만원·벌점 10점'],
+   law:'도로교통법 제25조①, 시행규칙 별표 2 (2023.1.22 시행)'},
+  {cat:'우회전', title:'"건너려고 하는 때"도 정지', one:'보행 신호가 빨간불이어도 사람이 있으면 멈춘다',
+   pts:['횡단보도에 사람이 있거나 건너려 하면 일시정지',
+        '보행자 횡단 방해: 승용차 6만원·벌점 10점',
+        '어린이보호구역 횡단보도 사고는 가중 처벌'],
+   law:'도로교통법 제27조①'},
+  {cat:'우회전', title:'미리 우측 가장자리로 붙는다', one:'우회전은 우측 끝에서 서행으로',
+   pts:['우회전 30m 전부터 우측 가장자리로 붙어 서행',
+        '뒤차는 우회전 신호를 켠 앞차의 진행을 방해할 수 없음',
+        '큰 차는 내륜차 때문에 뒷바퀴가 보도를 넘지 않게'],
+   law:'도로교통법 제25조①④, 시행령 별표 2'},
+  {cat:'회전교차로', title:'회전 차가 먼저, 진입 차가 기다린다', one:'안에서 도는 차가 우선',
+   pts:['반시계방향으로만 통행',
+        '진입 시 서행 또는 일시정지, 회전 중인 차에 양보',
+        '회전하는 차는 멈추지 말고 서행',
+        '역방향 통행은 벌점 30점'],
+   law:'도로교통법 제25조의2'},
+  {cat:'회전교차로', title:'안쪽은 좌회전, 바깥은 직진·우회전', one:'진입 전에 차로를 정한다',
+   pts:['안쪽 1차로: 좌회전·유턴 / 바깥 2차로: 직진·우회전',
+        '진출은 진입한 차로대로 나간다',
+        '안쪽에서 돌다 바깥 차로 차량의 진출을 막지 않는다'],
+   law:'국토교통부·경찰청 회전교차로 안내'},
+  {cat:'회전교차로', title:'진입 좌측, 진출 우측 깜빡이', one:'깜빡이는 회전교차로에서도 필수',
+   pts:['진입 30m 전부터 좌측 방향지시등',
+        '진출할 때 우측 방향지시등',
+        '깜빡이는 의사 표시일 뿐, 양보 의무를 없애지 않음'],
+   law:'도로교통법 시행령 별표 2'},
+  {cat:'좌회전·유턴', title:'비보호 좌회전은 녹색에만', one:'녹색 + 맞은편 차를 보낸 뒤',
+   pts:['비보호좌회전 표지·노면표시가 있는 곳에서만',
+        '녹색 원형 신호에서, 맞은편 직진·우회전 차와 보행자를 먼저 보낸 뒤',
+        '적색·황색 좌회전은 신호위반 6만원·벌점 15점',
+        '표지 없는 교차로의 녹색은 직진·우회전만'],
+   law:'시행규칙 별표 2·별표 6, 제25조②'},
+  {cat:'좌회전·유턴', title:'유턴은 보조표지를 읽어야', one:'"좌회전시"인지 "보행신호시"인지 확인',
+   pts:['유턴표지(또는 좌회전·유턴표지)가 있는 곳에서만',
+        '"좌회전시" = 좌회전 화살표에만 / "보행신호시" = 보행 신호에',
+        '보조표지가 없으면 특정 신호 대기 없이, 방해 없는 때',
+        '표지 없는 삼색 신호 교차로의 유턴은 원칙적으로 금지'],
+   law:'시행규칙 별표 6, 제18조①'},
+  {cat:'좌회전·유턴', title:'좌회전은 중심 안쪽으로', one:'중앙선을 따라 서행, 중심 안쪽 이용',
+   pts:['미리 중앙선을 따라 서행하며 교차로 중심 안쪽으로',
+        '시·도경찰청장이 지정한 곳은 바깥쪽 통과 가능',
+        '좌회전 신호를 켠 앞차의 진행을 방해하지 않음'],
+   law:'도로교통법 제25조②④'},
+  {cat:'주정차', title:'노면표시 색과 선으로 읽는다', one:'황색 점선은 정차까지, 실선은 둘 다 금지',
+   pts:['백색 실선(길가장자리): 주·정차 가능(금지구역 제외)',
+        '황색 점선: 주차 금지, 5분 이내 정차 가능',
+        '황색 실선: 주·정차 금지(허용 시간 안내표지가 있으면 탄력 허용)',
+        '황색 이중실선: 주·정차 절대 금지',
+        '백색 점선: 차로 변경 가능 / 백색 실선: 변경 금지'],
+   law:'시행규칙 별표 6'},
+  {cat:'주정차', title:'여기는 절대 서면 안 된다', one:'모퉁이 5m, 횡단보도 10m',
+   pts:['교차로 모퉁이 5m 이내',
+        '횡단보도·건널목·버스정류장 10m 이내',
+        '소방용수시설 5m 이내',
+        '어린이보호구역은 주·정차 금지, 과태료 3배(승용 12만원)'],
+   law:'도로교통법 제32~34조, 시행령 별표 10'},
+  {cat:'고속도로', title:'1차로는 앞지르기 차로', one:'추월 후에는 2차로로 복귀',
+   pts:['편도 3차로 이상: 1차로는 승용·경형·소형·중형 승합의 앞지르기용',
+        '왼쪽 차로: 승용·중소형 승합 / 오른쪽 차로: 대형 승합·화물·특수·건설기계',
+        '앞지르기 후에는 주행차로로 복귀',
+        '정체로 80km/h 미만일 때만 1차로 주행 예외',
+        '위반: 승용차 4만원·벌점 10점'],
+   law:'시행규칙 별표 9, 도로교통법 제60조①'},
+  {cat:'고속도로', title:'합류는 본선이 먼저', one:'진입 차가 흐름을 방해하면 안 된다',
+   pts:['고속도로에 들어가려는 차는 본선 통행을 방해할 수 없음',
+        '가속차로에서 본선 속도에 맞춰 안전한 간격으로',
+        '가속차로 끝에서 멈추면 추돌 위험이 커짐',
+        '정체 시 한 대씩 번갈아 드는 지퍼 합류는 권장 방식'],
+   law:'도로교통법 제65조①, 제19조③'},
+  {cat:'처벌', title:'자주 나오는 숫자만 외운다', one:'신호위반 6만원·15점부터',
+   pts:['신호위반 6만원·15점 / 교차로 양보 위반 4만원(벌점 없음)',
+        '우회전 일시정지·보행자 횡단 방해 6만원·10점',
+        '지정차로 위반 4만원·10점 / 중앙선 침범 6만원·30점',
+        '긴급자동차 진로 양보 위반 6만원',
+        '범칙금은 경찰 단속(벌점 동반), 과태료는 무인 단속(벌점 없음)'],
+   law:'시행령 별표 8, 시행규칙 별표 28'},
+  {cat:'처벌', title:'어린이보호구역은 2배', one:'30km/h, 무신호 횡단보도는 무조건 정지',
+   pts:['제한속도 30km/h',
+        '신호기 없는 횡단보도는 보행자가 없어도 일시정지',
+        '신호·속도 위반 12만원·벌점 30점(08~20시)',
+        '주·정차 과태료는 일반의 3배(승용 12만원)'],
+   law:'도로교통법 제27조⑦, 시행령 별표 10'}
+];
+
+/* ---------------- 저장 ---------------- */
+const KEY = id => 'kr_drive_q_' + id;
+function loadRec(id){
+  try{
+    const raw = localStorage.getItem(KEY(id));
+    if(!raw) return null;
+    const v = JSON.parse(raw);
+    return (v && typeof v === 'object') ? v : null;
+  }catch(e){ return null; }
+}
+function saveRec(id, rec){
+  try{ localStorage.setItem(KEY(id), JSON.stringify(rec)); }catch(e){}
+}
+function allRecs(){
+  return QUESTS.map(q => ({id:q.id, rec:loadRec(q.id)}));
+}
+function stats(){
+  const rs = allRecs();
+  const done = rs.filter(x => x.rec);
+  const ok = done.filter(x => x.rec.ok);
+  const wrong = done.filter(x => !x.rec.ok);
+  const fixed = ok.filter(x => (x.rec.n||1) > 1);
+  return {done:done.length, ok:ok.length, wrong:wrong.length, fixed:fixed.length,
+          rate: done.length ? Math.round(ok.length/done.length*100) : 0, rs:rs};
+}
+
+/* ---------------- 상태 ---------------- */
+const S = {
+  tab: 'quiz',
+  pos: 0,
+  review: null,     // 오답 복습 큐(문제 인덱스 배열)
+  freshAfter: 0,    // 이 시각 이전에 저장된 답은 무시하고 다시 풀기(복습 포함)
+  filter: '전체',
+  openRules: {0:true}
+};
+try{ const t = sessionStorage.getItem('kr_drive_tab'); if(t==='quiz'||t==='rules'||t==='wrong') S.tab = t; }catch(e){}
+
+function orderList(){
+  return S.review ? S.review : QUESTS.map((_,i) => i);
+}
+
+/* ---------------- 공통 렌더 ---------------- */
+const $ = (s,r) => (r||document).querySelector(s);
+
+function showTab(name){
+  S.tab = name;
+  ['quiz','rules','wrong'].forEach(t => {
+    const sec = document.getElementById('tab-'+t);
+    if(sec) sec.hidden = (t !== name);
+  });
+  document.querySelectorAll('.tab').forEach(b => {
+    const on = b.dataset.tab === name;
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  try{ sessionStorage.setItem('kr_drive_tab', name); }catch(e){}
+  window.scrollTo({top:0});
+  if(name==='wrong') renderWrong();
+  if(name==='rules') renderRules();
+  if(name==='quiz') renderQuiz();
+}
+
+/* ---------------- 퀴즈 ---------------- */
+function renderQuiz(){
+  const box = $('#quizBody');
+  const order = orderList();
+  const qi = order[S.pos];
+  if(qi === undefined){
+    box.innerHTML = doneView();
+    bindDone();
+    return;
+  }
+  const q = QUESTS[qi];
+  const rawRec = loadRec(q.id);
+  const rec = (rawRec && (rawRec.t || 0) >= S.freshAfter) ? rawRec : null;
+  const st = stats();
+  const pct = Math.round(((S.pos) / Math.max(order.length,1)) * 100);
+
+  let ticks = QUESTS.map((qq,i) => {
+    const r = loadRec(qq.id);
+    const cls = r ? (r.ok ? 'ok' : 'no') : '';
+    const now = i === qi ? ' now' : '';
+    return `<button class="tick ${cls}${now}" data-jump="${i}" aria-label="문제 ${qq.id}${r?(r.ok?' 정답':' 오답'):''}">${qq.id}</button>`;
+  }).join('');
+
+  const optHtml = q.opts.map((o,i) => {
+    let cls = 'opt';
+    if(rec){
+      if(i === rec.c && !rec.ok) cls += ' is-wrong';
+      else if(i === q.a) cls += ' is-right';
+      else cls += ' dim';
+    }
+    return `<button class="${cls}" data-opt="${i}" ${rec?'disabled':''}>
+      <span class="mk">${'ABCD'[i]}</span><span>${o}</span></button>`;
+  }).join('');
+
+  let banner = '';
+  if(S.review){
+    banner = `<div class="banner">오답 복습 중 · ${S.pos+1} / ${order.length}
+      <button id="endReview">복습 끝내기</button></div>`;
+  }
+
+  let reveal = '';
+  if(rec){
+    const right = rec.ok;
+    reveal = `<div class="reveal" role="status">
+      <div class="verdict${right?'':' no'}"><span class="pill">${right?'정답':'오답'}</span>
+        <span style="color:var(--muted);font-weight:600">${right?'잘 알고 있습니다':'이 문제를 다시 봐 두세요'}</span>
+        <span class="lawref">${q.law}</span></div>
+      <p class="first">${q.key}</p>
+      <p class="why">${q.why}</p>
+      <p class="law">${q.pen}</p>
+    </div>
+    <button class="next" id="nextBtn">${S.pos+1 >= order.length ? (S.review?'복습 결과 보기':'결과 보기') : '다음 문제 →'}</button>
+    <div class="mini"><button id="againBtn">이 문제 다시 풀기</button></div>`;
+  }
+
+  box.innerHTML = `
+    ${banner}
+    <div class="qhead">
+      <div class="big">문제 <b>${String(S.pos+1).padStart(2,'0')}</b> / ${order.length}</div>
+      <div class="stat">정답 <b>${st.ok}</b> · 오답 <b>${st.wrong}</b><br>푼 문제 ${st.done} / ${QUESTS.length}</div>
+    </div>
+    <div class="bar"><i style="width:${rec?Math.round(((S.pos+1)/order.length)*100):pct}%"></i></div>
+    <div class="ticks">${ticks}</div>
+    <div class="qcard">
+      <div class="figure">
+        <div class="figTop"><span class="cat">${q.cat}</span><span class="qid">Q${String(q.id).padStart(2,'0')}</span></div>
+        <div id="figBox">${renderScene(q.scene, !!rec)}</div>
+        <div class="legend"><span><i class="la"></i>A 내 차</span><span><i class="lb"></i>B 상대 차</span><span><i class="lr"></i>진행 방향</span></div>
+      </div>
+      <div class="qbody">
+        <p class="qtext">${q.q}</p>
+        <div class="opts" id="opts">${optHtml}</div>
+        ${reveal}
+      </div>
+    </div>`;
+
+  bindQuiz(q, qi, order, !!rec);
+}
+
+function bindQuiz(q, qi, order, answered){
+  const opts = $('#opts');
+  if(opts && !answered){
+    opts.addEventListener('click', ev => {
+      const b = ev.target.closest('[data-opt]');
+      if(!b) return;
+      answer(q, qi, Number(b.dataset.opt));
+    });
+  }
+  const next = $('#nextBtn');
+  if(next) next.addEventListener('click', () => {
+    S.freshAfter = S.review ? Date.now() : 0;   // 복습 중에는 다음 문제도 다시 묻습니다
+    if(S.pos + 1 >= orderList().length){
+      S.pos = orderList().length; // 결과 화면
+      renderQuiz();
+      window.scrollTo({top:0, behavior:'smooth'});
+    } else {
+      S.pos++;
+      renderQuiz();
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+  });
+  const again = $('#againBtn');
+  if(again) again.addEventListener('click', () => {
+    S.freshAfter = Date.now();
+    renderQuiz();
+  });
+  const end = $('#endReview');
+  if(end) end.addEventListener('click', () => {
+    S.review = null; S.pos = 0; S.freshAfter = 0;
+    renderQuiz();
+  });
+  const ticks = $('.ticks');
+  if(ticks) ticks.addEventListener('click', ev => {
+    const t = ev.target.closest('[data-jump]');
+    if(!t) return;
+    S.review = null; S.freshAfter = 0;
+    S.pos = Number(t.dataset.jump);
+    renderQuiz();
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+}
+
+function answer(q, qi, i){
+  const prev = loadRec(q.id);
+  const n = ((prev && prev.n) || 0) + 1;
+  const rec = {c:i, ok:i === q.a, n:n, t:Date.now()};
+  saveRec(q.id, rec);        // 사용자가 답을 고른 순간에만 저장
+  renderQuiz();
+  const rv = $('.reveal');
+  if(rv){
+    const y = rv.getBoundingClientRect().top + window.scrollY - 90;
+    window.scrollTo({top: Math.max(y,0), behavior:'smooth'});
+  }
+}
+
+function doneView(){
+  const st = stats();
+  const inReview = !!S.review;
+  return `<div class="done">
+    <div class="flag">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6"/></svg>
+    </div>
+    <h2>${inReview?'복습 완료':'한 바퀴 완주'}</h2>
+    <p>${inReview?'틀렸던 문제를 다시 확인했습니다.':'15개 시나리오를 모두 확인했습니다.'}<br>틀린 문제는 오답노트에 모아 두었습니다.</p>
+    <div class="nums">
+      <div><b>${st.ok}</b><span>정답</span></div>
+      <div><b style="color:var(--lose)">${st.wrong}</b><span>오답</span></div>
+      <div><b>${st.rate}%</b><span>정답률</span></div>
+    </div>
+    <button class="next" id="goWrong">오답노트 보기</button>
+    <div class="mini"><button id="restart">처음 문제로</button></div>
+  </div>`;
+}
+function bindDone(){
+  const gw = $('#goWrong'); if(gw) gw.addEventListener('click', () => showTab('wrong'));
+  const rs = $('#restart'); if(rs) rs.addEventListener('click', () => {
+    S.review = null; S.pos = 0; S.freshAfter = 0; renderQuiz();
+  });
+}
+
+/* ---------------- 룰 카드 ---------------- */
+const CATS = ['전체','우회전','회전교차로','좌회전·유턴','주정차','고속도로','처벌'];
+function renderRules(){
+  const f = $('#filters');
+  if(!f.dataset.done){
+    f.innerHTML = CATS.map(c => `<button class="chip${c===S.filter?' is-on':''}" data-cat="${c}">${c}</button>`).join('');
+    f.dataset.done = '1';
+    f.addEventListener('click', ev => {
+      const b = ev.target.closest('[data-cat]');
+      if(!b) return;
+      S.filter = b.dataset.cat;
+      f.querySelectorAll('.chip').forEach(x => x.classList.toggle('is-on', x.dataset.cat===S.filter));
+      paintRules();
+    });
+  }
+  paintRules();
+}
+function paintRules(){
+  const grid = $('#rulesGrid');
+  const list = RULES.map((r,i) => ({r,i})).filter(x => S.filter==='전체' || x.r.cat===S.filter);
+  grid.innerHTML = list.map(({r,i}) => {
+    const open = !!S.openRules[i];
+    return `<article class="rule${open?' open':''}" data-ri="${i}">
+      <button class="rule-h" aria-expanded="${open?'true':'false'}">
+        <span class="rt">${r.cat}</span>
+        <span class="rtx">${r.title}</span>
+        <span class="pm">+</span>
+      </button>
+      <div class="rule-b" ${open?'':'hidden'}>
+        <p class="one">${r.one}</p>
+        <ul>${r.pts.map(p=>`<li>${p}</li>`).join('')}</ul>
+        <p class="law">${r.law}</p>
+      </div>
+    </article>`;
+  }).join('');
+  grid.querySelectorAll('.rule-h').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const art = btn.closest('.rule');
+      const i = Number(art.dataset.ri);
+      S.openRules[i] = !S.openRules[i];
+      const open = !!S.openRules[i];
+      art.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', open?'true':'false');
+      const body = art.querySelector('.rule-b');
+      body.hidden = !open;
+    });
+  });
+}
+
+/* ---------------- 오답노트 ---------------- */
+function renderWrong(){
+  const box = $('#wrongBody');
+  const st = stats();
+  const misses = st.rs.filter(x => x.rec && !x.rec.ok);
+  const pct = st.done ? st.rate : 0;
+
+  let list = '';
+  if(misses.length){
+    list = `<div class="miss-list">` + misses.map(x => {
+      const q = QUESTS[x.id-1];
+      return `<div class="miss">
+        <span class="no">Q${q.id}</span>
+        <span class="tx"><b>${SHORT[q.id]}</b><span>${q.cat} · ${x.rec.n||1}번 시도</span></span>
+        <button data-retry="${q.id-1}">풀기</button>
+      </div>`;
+    }).join('') + `</div>`;
+  }
+
+  box.innerHTML = `
+    <div class="qhead" style="margin-bottom:10px">
+      <div class="big">오답노트</div>
+      <div class="stat">틀린 문제만 모아 다시 풉니다</div>
+    </div>
+    <div class="score">
+      <svg class="gauge" viewBox="0 0 200 108" aria-label="정답률 ${pct}%">
+        <path class="g-track" d="M14 96 A86 86 0 0 1 186 96"/>
+        <path class="g-fill" d="M14 96 A86 86 0 0 1 186 96"
+          style="stroke-dasharray:${(270.18 * Math.max(st.done?pct:0,0) / 100).toFixed(1)} 270.18"/>
+        <text class="g-num" x="100" y="84">${st.done?pct:0}</text>
+        <text class="g-unit" x="100" y="99">% 정답률</text>
+      </svg>
+      <div class="statlist">
+        <div><span>푼 문제</span><b>${st.done} <span style="font-size:11px;color:var(--muted)">/ 15</span></b></div>
+        <div><span>맞힌 문제</span><b class="g">${st.ok}</b></div>
+        <div><span>틀린 문제</span><b class="r">${st.wrong}</b></div>
+        <div><span>복습으로 해결</span><b>${st.fixed}</b></div>
+      </div>
+    </div>
+    ${st.done===0 ? `<div class="empty">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M3 8h18"/></svg></div>
+        <h3>아직 기록이 없습니다</h3><p>우선순위 퀴즈에서 문제를 풀면<br>틀린 문제가 이곳에 쌓입니다.</p>
+      </div>` :
+      (misses.length ? `<div class="qhead" style="margin:0 0 8px"><div class="big">틀린 문제 <b>${misses.length}</b></div><div class="stat">다시 풀어 해결하면 목록에서 빠집니다</div></div>${list}
+        <button class="bigbtn" id="retryAll">틀린 ${misses.length}문제 다시 풀기</button>`
+      : `<div class="empty">
+          <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6"/></svg></div>
+          <h3>틀린 문제가 없습니다</h3><p>지금까지 ${st.ok}문제를 모두 맞혔습니다.</p>
+        </div>`)}
+    <div class="resetrow"><button id="resetAll">기록 지우기</button></div>
+    <p class="note">기록은 이 미니앱에만 저장됩니다.<br>정답·오답은 문제마다 따로 저장되어 다음에 열어도 그대로 남습니다.</p>`;
+
+  const retryAll = $('#retryAll');
+  if(retryAll) retryAll.addEventListener('click', () => {
+    startReview(misses.map(x => x.id-1));
+  });
+  box.querySelectorAll('[data-retry]').forEach(b => {
+    b.addEventListener('click', () => startReview([Number(b.dataset.retry)]));
+  });
+  const reset = $('#resetAll');
+  if(reset) reset.addEventListener('click', () => {
+    if(!reset.dataset.armed){
+      reset.dataset.armed = '1';
+      reset.textContent = '한 번 더 누르면 모두 지웁니다';
+      setTimeout(() => { if(reset.isConnected){ reset.dataset.armed=''; reset.textContent='기록 지우기'; } }, 4000);
+      return;
+    }
+    QUESTS.forEach(q => { try{ localStorage.removeItem(KEY(q.id)); }catch(e){} });
+    S.review = null; S.pos = 0; S.freshAfter = 0;
+    renderWrong();
+  });
+}
+
+function startReview(ids){
+  if(!ids.length) return;
+  S.review = ids.slice();
+  S.pos = 0;
+  S.freshAfter = Date.now();   // 복습은 저장된 답과 상관없이 다시 묻습니다
+  showTab('quiz');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ---------------- 시작 ---------------- */
+document.querySelectorAll('.tab').forEach(b => {
+  b.addEventListener('click', () => showTab(b.dataset.tab));
+});
+
+(function boot(){
+  // 처음 열면 아직 풀지 않은 첫 문제부터
+  if(S.tab === 'quiz'){
+    const firstUnanswered = QUESTS.findIndex(q => !loadRec(q.id));
+    S.pos = firstUnanswered === -1 ? 0 : firstUnanswered;
+  }
+  showTab(S.tab);
+})();
+</script>
+</body>
+</html>
